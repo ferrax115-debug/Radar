@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pancia e idratazione</title>
+<meta name="claude:search" content="Diagramma di flusso animato delle possibili cause di diarrea e gas (virus, sigarette, mangiare poco, freddo) collegate all'intestino, con uno schema anatomico animato dell'apparato digerente. Include un contatore dell'acqua con obiettivo giornaliero e un diario dei sintomi giorno per giorno. Simile a un tracker di salute o a un registro dei sintomi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170e13);--ink:light-dark(#2a1420,#f6e9ee);--soft:light-dark(#6d5562,#bfa7b3);
+--field:light-dark(#f7c9b6,#4a2230);--card:light-dark(#ffffff,#22141b);--line:light-dark(#ead7cf,#3d2531);
+--water:light-dark(#1868d6,#5aa4ff);--warn:light-dark(#c4261d,#ff6b5e);--ok:light-dark(#1d7a4a,#5fd79a);
+--gut:light-dark(#e07a7a,#e88b8b);--colon:light-dark(#c98a3e,#d9a160);--stom:light-dark(#d9576b,#e46d80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:20px}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:44px 0}
+.lead{max-width:68ch;color:var(--soft);margin:8px 0 0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:0 14px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.cause:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.hero{background:var(--field);padding:36px 0 44px}
+.hero p.k{font-size:18px;max-width:70ch;margin:10px 0 0}
+.status{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pill{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
+/* flow */
+.flow{display:grid;grid-template-columns:minmax(0,1.5fr) 90px minmax(0,1fr);gap:0;margin-top:28px;align-items:stretch}
+.causes{display:grid;gap:12px}
+.cause{background:var(--card);border-radius:16px;padding:14px 16px;cursor:pointer;border:2px solid transparent;position:relative}
+.cause.on{border-color:var(--ink)}
+.cause h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rank{font-size:14px;font-weight:600;color:var(--soft);font-family:Inter,sans-serif}
+.lvl{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--field)}
+.tree{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.tree li{padding-left:22px;position:relative;margin:3px 0}
+.tree li::before{content:"";position:absolute;left:6px;top:0;height:.8em;width:10px;border-left:2px solid var(--soft);border-bottom:2px solid var(--soft)}
+.tree .tree li{padding-left:22px}
+.pipes{display:grid;gap:12px}
+.pipe{display:flex;align-items:center}
+.pipe i{display:block;width:100%;border-radius:8px;
+background:repeating-linear-gradient(90deg,var(--ink) 0 12px,transparent 12px 22px);animation:flow 1s linear infinite;opacity:.85}
+.pipe i::after{content:"";display:none}
+@keyframes flow{to{background-position:22px 0}}
+.target{background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.target h3{font-size:26px}
+.target .out{background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.pipes{display:none}
+.cause::after{content:"";position:absolute;right:18px;bottom:-12px;width:4px;height:12px;background:var(--ink)}
+.target{margin-top:22px}}
+/* anatomy */
+.ana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin-top:18px}
+.ana svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+.z{transition:opacity .3s}
+svg[data-hl] .z{opacity:.18}
+svg[data-hl=esofago] #z-esofago,svg[data-hl=stomaco] #z-stomaco,svg[data-hl=tenue] #z-tenue,svg[data-hl=colon] #z-colon,svg[data-hl=retto] #z-retto{opacity:1}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;cursor:pointer;border:2px solid var(--line)}
+.steps li.on{border-color:var(--ink);background:var(--field)}
+.steps b.n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:Outfit}
+.steps p{margin:2px 0 0;font-size:15px}
+.who{font-size:13px;font-weight:600;color:var(--warn)}
+@media(max-width:760px){.ana{grid-template-columns:minmax(0,1fr)}}
+/* water */
+.water{background:light-dark(#e8f1fd,#0f1d30)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px}
+.big{font-family:Outfit;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--water)}
+.bar{height:22px;border-radius:11px;background:light-dark(#cfe0f7,#1d3352);overflow:hidden;margin:12px 0 6px}
+.bar>span{display:block;height:100%;background:var(--water);border-radius:11px;transition:width .5s}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button.w2{border-color:var(--water);color:var(--water)}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
+.verdict{font-weight:600;font-size:18px}
+/* log */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+.f{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.cnt{display:flex;align-items:center;gap:10px}
+.cnt output{font-family:Outfit;font-size:28px;min-width:2ch;text-align:center}
+.cnt button{width:44px;padding:0}
+select,input[type=date],textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px}
+textarea{min-height:90px;resize:vertical}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.sync{font-size:13px;color:var(--soft)}
+.hist{margin-top:22px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.row .mini{height:12px;border-radius:6px;background:light-dark(#cfe0f7,#1d3352);overflow:hidden}
+.row .mini span{display:block;height:100%;background:var(--water)}
+.row small{color:var(--soft);font-size:13px}
+.tr{font-size:13px;font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--warn)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.wgrid{grid-template-columns:minmax(0,1fr)}}
+.red{background:var(--warn);color:#fff}
+.red ul{columns:2 260px;gap:28px;font-size:17px;padding-left:20px}
+.red a{color:#fff}
+footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.pipe i,.pulse{animation:none}#pellet,.gas{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="w">
+<h1>Pancia e idratazione: il mio registro</h1>
+<p class="k"><b>Causa più probabile:</b> un virus di stagione, lo stesso del raffreddore, peggiorato dalle tante sigarette e dal digiuno. <b>La cosa da fare per prima è bere.</b></p>
+<div class="status" id="status"><span class="pill">Caricamento del registro…</span></div>
+
+<div class="flow" aria-label="Diagramma di flusso delle cause">
+<div class="causes" id="causes">
+<div class="cause" tabindex="0" data-z="tenue">
+<h3><span class="rank">1º</span> Virus intestinale <span class="lvl">probabilità alta</span></h3>
+<ul class="tree">
+<li>Collegato a raffreddore e influenza: d'inverno girano gli stessi virus
+<ul class="tree"><li>Naso rosso e pancia nello stesso periodo: stesso quadro</li></ul></li>
+<li>Infiamma l'intestino tenue, che assorbe meno, quindi passa più liquido</li>
+<li>Di solito passa in 2–4 giorni; è contagioso, lavati spesso le mani</li>
+</ul>
+</div>
+<div class="cause" tabindex="0" data-z="colon">
+<h3><span class="rank">2º</span> Sigarette <span class="lvl">probabilità media-alta</span></h3>
+<ul class="tree">
+<li>Nicotina: è il principio base
+<ul class="tree"><li>Accelera il movimento dell'intestino</li><li>Il colon ha meno tempo per riassorbire l'acqua, quindi le feci restano molli</li></ul></li>
+<li>Fumare a stomaco vuoto irrita di più e dà crampi</li>
+</ul>
+</div>
+<div class="cause" tabindex="0" data-z="stomaco">
+<h3><span class="rank">3º</span> Mangiare e bere quasi niente <span class="lvl">probabilità media</span></h3>
+<ul class="tree">
+<li>Acqua: poca entrata, e con la diarrea si perde ancora di più. È il rischio vero
+<ul class="tree"><li>Perdi anche i sali (sodio, potassio): debolezza, giramenti</li></ul></li>
+<li>Cibo: senza fibre le feci non hanno consistenza</li>
+<li>Digestione disordinata: più fermentazione, quindi gas e odore forte</li>
+</ul>
+</div>
+<div class="cause" tabindex="0" data-z="">
+<h3><span class="rank">4º</span> Freddo e ambiente <span class="lvl">probabilità bassa</span></h3>
+<ul class="tree">
+<li>Il freddo in sé non fa venire la diarrea</li>
+<li>Conta in modo indiretto: si sta al chiuso e i virus passano più facilmente</li>
+<li>Spiega il naso rosso, non la pancia</li>
+</ul>
+</div>
+</div>
+<div class="pipes" aria-hidden="true" id="pipes"></div>
+<div class="target pulse">
+<h3>Intestino</h3>
+<div class="out"><b>Diarrea, feci molli:</b> transito veloce e poco riassorbimento d'acqua</div>
+<div class="out"><b>Gas che puzzano:</b> fermentazione e digestione irregolare</div>
+<div class="out"><b>Conseguenza da tenere d'occhio:</b> disidratazione</div>
+</div>
+</div>
+<p class="note">L'ordine è una stima ragionata su quello che mi hai raccontato, non una diagnosi. Tocca una causa per vedere dove agisce nello schema qui sotto.</p>
+</div>
+</header>
+
+<section id="anatomia">
+<div class="w">
+<h2>Chi viene prima: dallo stomaco all'intestino</h2>
+<p class="lead">Lo stomaco viene prima, ma la diarrea nasce quasi sempre più giù, nell'intestino. La pallina animata segue il percorso del cibo.</p>
+<div class="ana">
+<svg id="body" viewBox="0 0 440 530" role="img" aria-label="Schema dell'apparato digerente">
+<g id="z-esofago" class="z"><path d="M200 12 L205 122" stroke="var(--stom)" stroke-width="12" stroke-linecap="round" fill="none"/>
+<text x="216" y="66" font-size="15" fill="currentColor">Esofago</text></g>
+<g id="z-colon" class="z"><path d="M120 420 L116 252 L308 252 L308 420 C308 455 262 446 232 462" stroke="var(--colon)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="326" y="345" font-size="15" fill="currentColor">Colon</text>
+<text x="326" y="363" font-size="12" fill="currentColor">riassorbe l'acqua</text>
+<circle class="gas" cx="300" cy="400" r="5" fill="var(--soft)" opacity=".6"><animate attributeName="cy" values="410;300;410" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="5s" repeatCount="indefinite"/></circle>
+<circle class="gas" cx="124" cy="380" r="4" fill="var(--soft)" opacity=".6"><animate attributeName="cy" values="390;280;390" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="6s" repeatCount="indefinite"/></circle></g>
+<g id="z-stomaco" class="z"><path d="M205 122 C198 165 214 218 250 234 C287 249 314 216 306 180 C300 146 266 126 236 131 C222 133 212 129 205 122 Z" fill="var(--stom)"/>
+<text x="232" y="192" font-size="15" fill="#fff" font-weight="600">Stomaco</text></g>
+<g id="z-tenue" class="z"><path d="M232 244 C205 266 168 270 168 292 C168 314 272 302 272 322 C272 344 168 332 168 354 C168 376 272 364 272 386 C272 408 156 402 128 414" stroke="var(--gut)" stroke-width="14" stroke-linecap="round" fill="none"/>
+<text x="140" y="452" font-size="14" fill="currentColor">Intestino tenue</text></g>
+<g id="z-retto" class="z"><path d="M232 462 L216 508" stroke="var(--colon)" stroke-width="16" stroke-linecap="round"/>
+<text x="232" y="512" font-size="14" fill="currentColor">Retto</text></g>
+<circle id="pellet" r="6" fill="currentColor"><animateMotion dur="10s" repeatCount="indefinite" path="M200 12 L205 122 C230 140 290 160 290 200 C285 235 250 240 232 244 C205 266 168 270 168 292 C168 314 272 302 272 322 C272 344 168 332 168 354 C168 376 272 364 272 386 C272 408 156 402 120 420 L116 252 L308 252 L308 420 C308 455 262 446 232 462 L216 508"/></circle>
+</svg>
+<ol class="steps" id="steps">
+<li data-z="esofago"><b class="n">1</b><div><h3>Bocca ed esofago</h3><p>Il cibo scende verso lo stomaco. Il fumo irrita già da qui.</p></div></li>
+<li data-z="stomaco"><b class="n">2</b><div><h3>Stomaco, il primo organo</h3><p>Acido ed enzimi iniziano a digerire. A stomaco vuoto, con caffè e sigarette, dà bruciore, nausea e crampi, ma raramente la diarrea.</p><span class="who">Qui agisce: mangiare quasi niente</span></div></li>
+<li data-z="tenue"><b class="n">3</b><div><h3>Intestino tenue</h3><p>Assorbe nutrienti e gran parte dei liquidi. Il virus ne infiamma la parete: l'intestino assorbe meno e anzi richiama acqua.</p><span class="who">Qui agisce: il virus</span></div></li>
+<li data-z="colon"><b class="n">4</b><div><h3>Colon (intestino crasso)</h3><p>Riassorbe l'acqua e dà forma alle feci. Se il transito è veloce, le feci escono molli. I batteri fermentano quello che resta: da qui vengono gas e odore.</p><span class="who">Qui agisce: la nicotina</span></div></li>
+<li data-z="retto"><b class="n">5</b><div><h3>Retto</h3><p>Ultimo tratto. Sangue rosso o feci nere sono un segnale per andare dal medico.</p></div></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="water" id="acqua">
+<div class="w">
+<h2>Il bere: quanto, cosa, e se sei regolato bene</h2>
+<div class="wgrid">
+<div>
+<p class="lead" style="margin:0" id="wday">Oggi</p>
+<div class="big" id="wml">0 ml</div>
+<div class="bar"><span id="wbar" style="width:0%"></span></div>
+<div id="wtxt" class="verdict">—</div>
+<div id="wtrend" class="lead"></div>
+<div class="btns">
+<button class="w2" data-add="acqua" data-v="250">+ 1 bicchiere (250 ml)</button>
+<button class="w2" data-add="acqua" data-v="500">+ bottiglietta (500 ml)</button>
+<button class="w2" data-add="sali" data-v="1">+ bustina di sali</button>
+<button data-add="acqua" data-v="-250">Annulla 250 ml</button>
+</div>
+</div>
+<ul class="rules">
+<li><b>Base:</b> circa 2 litri al giorno, cioè 8 bicchieri.</li>
+<li><b>Per ogni scarica molle:</b> aggiungi un bicchiere (circa 250 ml). L'obiettivo qui sopra si alza da solo quando le registri.</li>
+<li><b>Con la febbre:</b> aggiungi circa mezzo litro.</li>
+<li><b>Cosa bere:</b> acqua a piccoli sorsi, sali reidratanti della farmacia (i migliori), brodo, tè leggero.</li>
+<li><b>Da evitare:</b> alcol, bibite molto zuccherate, troppo caffè e il latte finché la pancia non si calma.</li>
+<li><b>Il controllo più semplice:</b> urina giallo chiaro vuol dire idratato bene; scura e poca vuol dire che serve bere di più.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="registro">
+<div class="w">
+<div class="top">
+<div><h2>Registro giornaliero</h2><p class="lead" style="margin:0">Un giorno per riga. Si salva da solo e io posso rileggerlo per gli aggiornamenti successivi.</p></div>
+<div><label for="day" style="font-size:14px;font-weight:600">Giorno</label><input type="date" id="day"></div>
+</div>
+<p class="sync" id="sync">Collegamento al registro…</p>
+<div class="form">
+<div class="f"><label>Scariche molli</label><div class="cnt"><button data-add="scariche" data-v="-1" aria-label="meno">−</button><output id="o-scariche">0</output><button data-add="scariche" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label>Sigarette</label><div class="cnt"><button data-add="sigarette" data-v="-1" aria-label="meno">−</button><output id="o-sigarette">0</output><button data-add="sigarette" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label>Pasti veri</label><div class="cnt"><button data-add="pasti" data-v="-1" aria-label="meno">−</button><output id="o-pasti">0</output><button data-add="pasti" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label for="feci">Feci</label><select id="feci" data-k="feci"><option value="">—</option><option>normali</option><option>molli</option><option>liquide</option></select></div>
+<div class="f"><label for="urina">Colore urina</label><select id="urina" data-k="urina"><option value="">—</option><option>chiara</option><option>gialla</option><option>scura</option></select></div>
+<div class="f"><label for="febbre">Febbre</label><select id="febbre" data-k="febbre"><option value="">—</option><option value="no">no</option><option value="si">sì (sopra 37,5)</option></select></div>
+<div class="f" style="grid-column:1/-1"><label for="note">Note (crampi, nausea, cosa hai mangiato…)</label><textarea id="note" data-k="note"></textarea></div>
+</div>
+<div class="hist" id="hist"></div>
+</div>
+</section>
+
+<section class="red">
+<div class="w">
+<h2>Vai dal medico subito o al pronto soccorso (112) se hai</h2>
+<ul>
+<li>sangue nelle feci o feci nere come catrame</li>
+<li>febbre sopra 38,5–39 che non scende</li>
+<li>dolore alla pancia forte o continuo</li>
+<li>urina scarsa o molto scura, bocca secca, giramenti di testa</li>
+<li>vomito che non ti fa tenere giù i liquidi</li>
+<li>diarrea da più di 3–4 giorni, o che torna da settimane</li>
+</ul>
+</div>
+</section>
+<footer><div class="w">Informazioni generali, non una diagnosi. Se i sintomi durano o peggiorano, senti il tuo medico di base.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=ymd(new Date());
+const fmtDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})};
+const blank=day=>({data:day,acqua:0,sali:0,scariche:0,sigarette:0,pasti:0,feci:'',urina:'',febbre:'',note:'',agg:0});
+const goal=e=>2000+250*(e.scariche||0)+(e.febbre==='si'?500:0);
+const ml=e=>(e.acqua||0)+250*(e.sali||0);
+const LS='pancia-diario-v1';
+let days={},cur=today,db=null;
+try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}};
+const get=k=>days[k]||blank(k);
+const setSync=t=>{$('#sync').textContent=t};
+
+/* pipes: one per cause, thickness by rank */
+const cs=$$('.cause');
+$('#pipes').innerHTML=cs.map((c,i)=>`<div class="pipe"><i style="height:${[10,7,5,2][i]}px"></i></div>`).join('');
+const sizePipes=()=>{const ps=$$('.pipe');cs.forEach((c,i)=>{if(ps[i])ps[i].style.height=c.offsetHeight+'px'})};
+const roP=new ResizeObserver(sizePipes);cs.forEach(c=>roP.observe(c));
+
+/* highlight */
+const svg=$('#body');
+function hl(z){if(z)svg.dataset.hl=z;else delete svg.dataset.hl;
+$$('.steps li').forEach(l=>l.classList.toggle('on',l.dataset.z===z));
+cs.forEach(c=>c.classList.toggle('on',!!z&&c.dataset.z===z))}
+cs.forEach(c=>{const go=()=>{const z=c.dataset.z;if(!z){hl('');return}hl(svg.dataset.hl===z?'':z);if(svg.dataset.hl)$('#anatomia').scrollIntoView({behavior:'smooth'})};
+c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+$$('.steps li').forEach(l=>l.addEventListener('click',()=>hl(svg.dataset.hl===l.dataset.z?'':l.dataset.z)));
+
+/* render */
+function prevOf(k){return Object.keys(days).filter(d=>d<k).sort().pop()}
+function render(){
+const e=get(cur),g=goal(e),m=ml(e),p=Math.round(m/g*100);
+$('#wday').textContent=cur===today?'Oggi hai bevuto':'Il '+fmtDay(cur)+' hai bevuto';
+$('#wml').textContent=m+' ml';
+$('#wbar').style.width=Math.min(100,p)+'%';
+const miss=Math.max(0,g-m);
+$('#wtxt').textContent=p>=100?`${p}% dell'obiettivo (${g} ml): regolato bene`:p>=70?`${p}% di ${g} ml: quasi, mancano ${miss} ml`:`${p}% di ${g} ml: troppo poco, mancano ${miss} ml`;
+$('#wtxt').style.color=p>=100?'var(--ok)':p>=70?'var(--ink)':'var(--warn)';
+const pk=prevOf(cur);let t='';
+if(pk){const q=get(pk),pp=Math.round(ml(q)/goal(q)*100);const d=p-pp;
+t=`Rispetto al ${fmtDay(pk)} (${pp}%): ${d>0?'in aumento di '+d+' punti':d<0?'in calo di '+(-d)+' punti':'uguale'}.`;
+const ds=(e.scariche||0)-(q.scariche||0);if(e.scariche||q.scariche)t+=` Scariche: ${ds<0?'in calo, buon segno':ds>0?'in aumento':'stabili'}.`}
+$('#wtrend').textContent=t;
+for(const k of['scariche','sigarette','pasti'])$('#o-'+k).textContent=e[k]||0;
+for(const k of['feci','urina','febbre'])$('#'+k).value=e[k]||'';
+if(document.activeElement!==$('#note'))$('#note').value=e.note||'';
+$('#day').value=cur;
+const t0=get(today),tp=Math.round(ml(t0)/goal(t0)*100);
+const st=[`Acqua oggi: ${ml(t0)} ml (${tp}%)`,`Scariche oggi: ${t0.scariche||0}`,`Sigarette oggi: ${t0.sigarette||0}`];
+if(t0.urina)st.push('Urina: '+t0.urina);
+$('#status').innerHTML=st.map(s=>`<span class="pill"></span>`).join('');
+$$('#status .pill').forEach((el,i)=>el.textContent=st[i]);
+const keys=Object.keys(days).sort().reverse();
+const h=$('#hist');h.innerHTML='';
+if(!keys.length){h.innerHTML='<p class="sync">Ancora nessun giorno registrato: comincia dai pulsanti qui sopra.</p>';return}
+keys.forEach((k,i)=>{const d=days[k],pc=Math.round(ml(d)/goal(d)*100),nx=keys[i+1];
+const r=document.createElement('div');r.className='row';r.tabIndex=0;
+const a=document.createElement('b');a.textContent=fmtDay(k)+(k===today?' (oggi)':'');
+const mid=document.createElement('div');mid.innerHTML='<div class="mini"><span></span></div><small></small>';
+mid.querySelector('span').style.width=Math.min(100,pc)+'%';
+mid.querySelector('small').textContent=`${ml(d)} ml (${pc}%) · scariche ${d.scariche||0} · sigarette ${d.sigarette||0} · pasti ${d.pasti||0}${d.feci?' · feci '+d.feci:''}${d.urina?' · urina '+d.urina:''}${d.febbre==='si'?' · febbre':''}${d.note?' · '+d.note:''}`;
+const tr=document.createElement('span');tr.className='tr';
+if(nx){const q=days[nx],qp=Math.round(ml(q)/goal(q)*100);tr.textContent=pc>qp?'acqua ↑':pc<qp?'acqua ↓':'acqua ='; tr.classList.add(pc>=qp?'up':'dn')}
+r.append(a,mid,tr);
+const open=()=>{cur=k;render();$('#acqua').scrollIntoView({behavior:'smooth'})};
+r.addEventListener('click',open);r.addEventListener('keydown',ev=>{if(ev.key==='Enter')open()});
+h.append(r)});
+}
+
+/* save */
+const pend=new Set();let timer=null,busy=false;
+function change(k,fn){const e={...get(k)};fn(e);e.agg=Date.now();days[k]=e;saveLocal();render();pend.add(k);clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){if(!db||busy)return;busy=true;
+for(const k of[...pend]){pend.delete(k);try{await db.doc('diario/'+k).set(days[k]);setSync('Salvato nel registro')}catch(err){setSync('Salvato solo su questo dispositivo');pend.add(k);break}}
+busy=false}
+
+$$('[data-add]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.add,v=+b.dataset.v;change(cur,e=>{e[k]=Math.max(0,(e[k]||0)+v)})}));
+$$('select[data-k]').forEach(s=>s.addEventListener('change',()=>change(cur,e=>{e[s.dataset.k]=s.value})));
+let nt=null;$('#note').addEventListener('input',ev=>{const v=ev.target.value;clearTimeout(nt);nt=setTimeout(()=>change(cur,e=>{e.note=v}),500)});
+$('#day').addEventListener('change',ev=>{if(ev.target.value){cur=ev.target.value;render()}});
+
+render();
+
+(async()=>{
+const c=window.claude;if(!c||!c.use){setSync('Registro salvato solo su questo dispositivo');return}
+db=await c.use('db');
+if(!db){setSync('Registro salvato solo su questo dispositivo');return}
+const to=setTimeout(()=>setSync('Connessione lenta al registro…'),10000);
+db.collection('diario').onSnapshot(s=>{clearTimeout(to);
+const seen=new Set();
+for(const d of s.docs){const v=d.data();if(!v||!v.data)continue;seen.add(v.data);const loc=days[v.data];
+if(!loc||(v.agg||0)>=(loc.agg||0))days[v.data]={...blank(v.data),...v};else pend.add(v.data)}
+if(!s.metadata||!s.metadata.fromCache){for(const k of Object.keys(days))if(!seen.has(k)&&days[k].agg)pend.add(k);if(pend.size)flush()}
+saveLocal();render();setSync('Registro sincronizzato')},
+err=>{clearTimeout(to);setSync('Registro salvato solo su questo dispositivo')});
+})();
+}
+</script>
+</body>
+</html>
