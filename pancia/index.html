@@ -103,9 +103,48 @@ textarea{min-height:90px;resize:vertical}
 .red a{color:#fff}
 footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pipe i,.pulse{animation:none}#pellet,.gas{display:none}}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.15em}
+.badge{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:30px;color:#fff;flex:none}
+.cause{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
+.b-virus{background:#c4261d}.b-smoke{background:#6b5b55}.b-food{background:#e08a1e}.b-cold{background:#1868d6}
+.out{display:flex;gap:10px;align-items:center}.out .ic{font-size:30px;color:var(--stom)}
+.target h3{display:flex;gap:10px;align-items:center}.target h3 .ic{font-size:36px}
+.steps b.n{font-size:22px;width:48px;height:48px}.steps li{grid-template-columns:48px minmax(0,1fr)}
+.steps h3 small{font:600 13px Inter,sans-serif;color:var(--soft);margin-right:6px}
+.glasses{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 4px;font-size:34px;color:var(--water)}
+.glasses .ic.full{fill:currentColor;fill-opacity:.35}.glasses .ic.empty{opacity:.35}
+.glasses .ic.sale{color:#e08a1e;fill:currentColor;fill-opacity:.3}
+.rules li{display:flex;gap:12px;align-items:flex-start}.rules li .ic{font-size:26px;color:var(--water);margin-top:2px}
+.f label{display:flex;gap:8px;align-items:center}.f label .ic{font-size:22px;color:var(--stom)}
+.red ul{list-style:none;padding:0}.red li{display:flex;gap:12px;align-items:center;margin:0 0 12px;break-inside:avoid}
+.red li .ic{font-size:34px;background:#fff;color:var(--warn);border-radius:12px;padding:6px;width:46px;height:46px}
+@media(prefers-reduced-motion:no-preference){.badge.b-virus .ic{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5"/><circle cx="10.5" cy="11" r=".8"/><circle cx="13.5" cy="13" r=".8"/></symbol>
+<symbol id="i-cig" viewBox="0 0 24 24"><rect x="2" y="15" width="17" height="4" rx="1"/><path d="M15 15v4M21 15v4"/><path d="M17 11c0-2 2-2 2-4s-2-2-2-4M21 11c0-2 1-2 1-4"/></symbol>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3v5a2 2 0 0 0 2 2v11M5 3v5M21 3c-2 1-2 4-2 7h2v11"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l3 1.5-.2 3.4M20 13.5l-3-1.5.2-3.4"/></symbol>
+<symbol id="i-gut" viewBox="0 0 24 24"><path d="M5 21V5h14v13c0 2-2 2-4 3"/><path d="M8 8c4 0 8 0 8 2s-8 0-8 2 8 0 8 2-8 0-8 2"/></symbol>
+<symbol id="i-drops" viewBox="0 0 24 24"><path d="M8 3s-4 5-4 8a4 4 0 0 0 8 0c0-3-4-8-4-8zM17 10s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1A4.5 4.5 0 0 0 7 18z"/><path d="M5 21h2M11 21h3M17 21h2"/></symbol>
+<symbol id="i-dry" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
+<symbol id="i-mouth" viewBox="0 0 24 24"><path d="M3 11c3-3 15-3 18 0-3 6-15 6-18 0z"/><path d="M3 11h18"/></symbol>
+<symbol id="i-stom" viewBox="0 0 24 24"><path d="M9 2v4c0 2-4 3-4 8a6 6 0 0 0 12 3c1-3 3-4 3-7 0-3-3-4-5-3-2 1-3 0-3-1V2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v15M6 12l6 6 6-6M5 21h14"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><path d="M5 3h14l-2 18H7z"/><path d="M6 9h12"/></symbol>
+<symbol id="i-sachet" viewBox="0 0 24 24"><path d="M5 5l1.75-2 1.75 2 1.75-2 1.75 2 1.75-2 1.75 2 1.75-2L19 5v16H5z"/><path d="M9 12h6M12 9v6"/></symbol>
+<symbol id="i-therm" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
+<symbol id="i-pee" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-swirl" viewBox="0 0 24 24"><path d="M4 19h16c1-3-1-5-3-5 1-3-1-5-4-5 1-3-1-5-3-5 0 2-2 3-3 5-2 0-3 2-2 4-2 1-2 4-1 6z"/></symbol>
+<symbol id="i-blood" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M10 14h4M12 12v4"/></symbol>
+<symbol id="i-pain" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></symbol>
+<symbol id="i-vomit" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M9 8h.01M15 8h.01M10 12h4v5c0 2-4 2-4 0z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></symbol>
+</svg>
 
 <header class="hero">
 <div class="w">
@@ -115,47 +154,47 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 
 <div class="flow" aria-label="Diagramma di flusso delle cause">
 <div class="causes" id="causes">
-<div class="cause" tabindex="0" data-z="tenue">
+<div class="cause" tabindex="0" data-z="tenue"><span class="badge b-virus"><svg class="ic"><use href="#i-virus"/></svg></span><div>
 <h3><span class="rank">1º</span> Virus intestinale <span class="lvl">probabilità alta</span></h3>
 <ul class="tree">
 <li>Collegato a raffreddore e influenza: d'inverno girano gli stessi virus
 <ul class="tree"><li>Naso rosso e pancia nello stesso periodo: stesso quadro</li></ul></li>
 <li>Infiamma l'intestino tenue, che assorbe meno, quindi passa più liquido</li>
 <li>Di solito passa in 2–4 giorni; è contagioso, lavati spesso le mani</li>
-</ul>
+</ul></div>
 </div>
-<div class="cause" tabindex="0" data-z="colon">
+<div class="cause" tabindex="0" data-z="colon"><span class="badge b-smoke"><svg class="ic"><use href="#i-cig"/></svg></span><div>
 <h3><span class="rank">2º</span> Sigarette <span class="lvl">probabilità media-alta</span></h3>
 <ul class="tree">
 <li>Nicotina: è il principio base
 <ul class="tree"><li>Accelera il movimento dell'intestino</li><li>Il colon ha meno tempo per riassorbire l'acqua, quindi le feci restano molli</li></ul></li>
 <li>Fumare a stomaco vuoto irrita di più e dà crampi</li>
-</ul>
+</ul></div>
 </div>
-<div class="cause" tabindex="0" data-z="stomaco">
+<div class="cause" tabindex="0" data-z="stomaco"><span class="badge b-food"><svg class="ic"><use href="#i-plate"/></svg></span><div>
 <h3><span class="rank">3º</span> Mangiare e bere quasi niente <span class="lvl">probabilità media</span></h3>
 <ul class="tree">
 <li>Acqua: poca entrata, e con la diarrea si perde ancora di più. È il rischio vero
 <ul class="tree"><li>Perdi anche i sali (sodio, potassio): debolezza, giramenti</li></ul></li>
 <li>Cibo: senza fibre le feci non hanno consistenza</li>
 <li>Digestione disordinata: più fermentazione, quindi gas e odore forte</li>
-</ul>
+</ul></div>
 </div>
-<div class="cause" tabindex="0" data-z="">
+<div class="cause" tabindex="0" data-z=""><span class="badge b-cold"><svg class="ic"><use href="#i-snow"/></svg></span><div>
 <h3><span class="rank">4º</span> Freddo e ambiente <span class="lvl">probabilità bassa</span></h3>
 <ul class="tree">
 <li>Il freddo in sé non fa venire la diarrea</li>
 <li>Conta in modo indiretto: si sta al chiuso e i virus passano più facilmente</li>
 <li>Spiega il naso rosso, non la pancia</li>
-</ul>
+</ul></div>
 </div>
 </div>
 <div class="pipes" aria-hidden="true" id="pipes"></div>
 <div class="target pulse">
-<h3>Intestino</h3>
-<div class="out"><b>Diarrea, feci molli:</b> transito veloce e poco riassorbimento d'acqua</div>
-<div class="out"><b>Gas che puzzano:</b> fermentazione e digestione irregolare</div>
-<div class="out"><b>Conseguenza da tenere d'occhio:</b> disidratazione</div>
+<h3><svg class="ic"><use href="#i-gut"/></svg> Intestino</h3>
+<div class="out"><svg class="ic"><use href="#i-drops"/></svg><span><b>Diarrea, feci molli:</b> transito veloce e poco riassorbimento d'acqua</span></div>
+<div class="out"><svg class="ic"><use href="#i-cloud"/></svg><span><b>Gas che puzzano:</b> fermentazione e digestione irregolare</span></div>
+<div class="out"><svg class="ic"><use href="#i-dry"/></svg><span><b>Conseguenza da tenere d'occhio:</b> disidratazione</span></div>
 </div>
 </div>
 <p class="note">L'ordine è una stima ragionata su quello che mi hai raccontato, non una diagnosi. Tocca una causa per vedere dove agisce nello schema qui sotto.</p>
@@ -184,11 +223,11 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 <circle id="pellet" r="6" fill="currentColor"><animateMotion dur="10s" repeatCount="indefinite" path="M200 12 L205 122 C230 140 290 160 290 200 C285 235 250 240 232 244 C205 266 168 270 168 292 C168 314 272 302 272 322 C272 344 168 332 168 354 C168 376 272 364 272 386 C272 408 156 402 120 420 L116 252 L308 252 L308 420 C308 455 262 446 232 462 L216 508"/></circle>
 </svg>
 <ol class="steps" id="steps">
-<li data-z="esofago"><b class="n">1</b><div><h3>Bocca ed esofago</h3><p>Il cibo scende verso lo stomaco. Il fumo irrita già da qui.</p></div></li>
-<li data-z="stomaco"><b class="n">2</b><div><h3>Stomaco, il primo organo</h3><p>Acido ed enzimi iniziano a digerire. A stomaco vuoto, con caffè e sigarette, dà bruciore, nausea e crampi, ma raramente la diarrea.</p><span class="who">Qui agisce: mangiare quasi niente</span></div></li>
-<li data-z="tenue"><b class="n">3</b><div><h3>Intestino tenue</h3><p>Assorbe nutrienti e gran parte dei liquidi. Il virus ne infiamma la parete: l'intestino assorbe meno e anzi richiama acqua.</p><span class="who">Qui agisce: il virus</span></div></li>
-<li data-z="colon"><b class="n">4</b><div><h3>Colon (intestino crasso)</h3><p>Riassorbe l'acqua e dà forma alle feci. Se il transito è veloce, le feci escono molli. I batteri fermentano quello che resta: da qui vengono gas e odore.</p><span class="who">Qui agisce: la nicotina</span></div></li>
-<li data-z="retto"><b class="n">5</b><div><h3>Retto</h3><p>Ultimo tratto. Sangue rosso o feci nere sono un segnale per andare dal medico.</p></div></li>
+<li data-z="esofago"><b class="n"><svg class="ic"><use href="#i-mouth"/></svg></b><div><h3><small>1</small>Bocca ed esofago</h3><p>Il cibo scende verso lo stomaco. Il fumo irrita già da qui.</p></div></li>
+<li data-z="stomaco"><b class="n"><svg class="ic"><use href="#i-stom"/></svg></b><div><h3><small>2</small>Stomaco, il primo organo</h3><p>Acido ed enzimi iniziano a digerire. A stomaco vuoto, con caffè e sigarette, dà bruciore, nausea e crampi, ma raramente la diarrea.</p><span class="who">Qui agisce: mangiare quasi niente</span></div></li>
+<li data-z="tenue"><b class="n"><svg class="ic"><use href="#i-gut"/></svg></b><div><h3><small>3</small>Intestino tenue</h3><p>Assorbe nutrienti e gran parte dei liquidi. Il virus ne infiamma la parete: l'intestino assorbe meno e anzi richiama acqua.</p><span class="who">Qui agisce: il virus</span></div></li>
+<li data-z="colon"><b class="n"><svg class="ic"><use href="#i-gut"/></svg></b><div><h3><small>4</small>Colon (intestino crasso)</h3><p>Riassorbe l'acqua e dà forma alle feci. Se il transito è veloce, le feci escono molli. I batteri fermentano quello che resta: da qui vengono gas e odore.</p><span class="who">Qui agisce: la nicotina</span></div></li>
+<li data-z="retto"><b class="n"><svg class="ic"><use href="#i-down"/></svg></b><div><h3><small>5</small>Retto</h3><p>Ultimo tratto. Sangue rosso o feci nere sono un segnale per andare dal medico.</p></div></li>
 </ol>
 </div>
 </div>
@@ -201,6 +240,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 <div>
 <p class="lead" style="margin:0" id="wday">Oggi</p>
 <div class="big" id="wml">0 ml</div>
+<div class="glasses" id="glasses" aria-label="Bicchieri bevuti"></div>
 <div class="bar"><span id="wbar" style="width:0%"></span></div>
 <div id="wtxt" class="verdict">—</div>
 <div id="wtrend" class="lead"></div>
@@ -212,12 +252,12 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 </div>
 </div>
 <ul class="rules">
-<li><b>Base:</b> circa 2 litri al giorno, cioè 8 bicchieri.</li>
-<li><b>Per ogni scarica molle:</b> aggiungi un bicchiere (circa 250 ml). L'obiettivo qui sopra si alza da solo quando le registri.</li>
-<li><b>Con la febbre:</b> aggiungi circa mezzo litro.</li>
-<li><b>Cosa bere:</b> acqua a piccoli sorsi, sali reidratanti della farmacia (i migliori), brodo, tè leggero.</li>
-<li><b>Da evitare:</b> alcol, bibite molto zuccherate, troppo caffè e il latte finché la pancia non si calma.</li>
-<li><b>Il controllo più semplice:</b> urina giallo chiaro vuol dire idratato bene; scura e poca vuol dire che serve bere di più.</li>
+<li><svg class="ic"><use href="#i-glass"/></svg><span><b>Base:</b> circa 2 litri al giorno, cioè 8 bicchieri.</span></li>
+<li><svg class="ic"><use href="#i-drops"/></svg><span><b>Per ogni scarica molle:</b> aggiungi un bicchiere (circa 250 ml). L'obiettivo qui sopra si alza da solo quando le registri.</span></li>
+<li><svg class="ic"><use href="#i-therm"/></svg><span><b>Con la febbre:</b> aggiungi circa mezzo litro.</span></li>
+<li><svg class="ic"><use href="#i-sachet"/></svg><span><b>Cosa bere:</b> acqua a piccoli sorsi, sali reidratanti della farmacia (i migliori), brodo, tè leggero.</span></li>
+<li><svg class="ic"><use href="#i-cig"/></svg><span><b>Da evitare:</b> alcol, bibite molto zuccherate, troppo caffè e il latte finché la pancia non si calma.</span></li>
+<li><svg class="ic"><use href="#i-pee"/></svg><span><b>Il controllo più semplice:</b> urina giallo chiaro vuol dire idratato bene; scura e poca vuol dire che serve bere di più.</span></li>
 </ul>
 </div>
 </div>
@@ -231,13 +271,13 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 </div>
 <p class="sync" id="sync">Collegamento al registro…</p>
 <div class="form">
-<div class="f"><label>Scariche molli</label><div class="cnt"><button data-add="scariche" data-v="-1" aria-label="meno">−</button><output id="o-scariche">0</output><button data-add="scariche" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label>Sigarette</label><div class="cnt"><button data-add="sigarette" data-v="-1" aria-label="meno">−</button><output id="o-sigarette">0</output><button data-add="sigarette" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label>Pasti veri</label><div class="cnt"><button data-add="pasti" data-v="-1" aria-label="meno">−</button><output id="o-pasti">0</output><button data-add="pasti" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label for="feci">Feci</label><select id="feci" data-k="feci"><option value="">—</option><option>normali</option><option>molli</option><option>liquide</option></select></div>
-<div class="f"><label for="urina">Colore urina</label><select id="urina" data-k="urina"><option value="">—</option><option>chiara</option><option>gialla</option><option>scura</option></select></div>
-<div class="f"><label for="febbre">Febbre</label><select id="febbre" data-k="febbre"><option value="">—</option><option value="no">no</option><option value="si">sì (sopra 37,5)</option></select></div>
-<div class="f" style="grid-column:1/-1"><label for="note">Note (crampi, nausea, cosa hai mangiato…)</label><textarea id="note" data-k="note"></textarea></div>
+<div class="f"><label>Scariche molli<svg class="ic"><use href="#i-drops"/></svg></label><div class="cnt"><button data-add="scariche" data-v="-1" aria-label="meno">−</button><output id="o-scariche">0</output><button data-add="scariche" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label>Sigarette<svg class="ic"><use href="#i-cig"/></svg></label><div class="cnt"><button data-add="sigarette" data-v="-1" aria-label="meno">−</button><output id="o-sigarette">0</output><button data-add="sigarette" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label>Pasti veri<svg class="ic"><use href="#i-plate"/></svg></label><div class="cnt"><button data-add="pasti" data-v="-1" aria-label="meno">−</button><output id="o-pasti">0</output><button data-add="pasti" data-v="1" aria-label="più">+</button></div></div>
+<div class="f"><label for="feci"><svg class="ic"><use href="#i-swirl"/></svg>Feci</label><select id="feci" data-k="feci"><option value="">—</option><option>normali</option><option>molli</option><option>liquide</option></select></div>
+<div class="f"><label for="urina"><svg class="ic"><use href="#i-pee"/></svg>Colore urina</label><select id="urina" data-k="urina"><option value="">—</option><option>chiara</option><option>gialla</option><option>scura</option></select></div>
+<div class="f"><label for="febbre"><svg class="ic"><use href="#i-therm"/></svg>Febbre</label><select id="febbre" data-k="febbre"><option value="">—</option><option value="no">no</option><option value="si">sì (sopra 37,5)</option></select></div>
+<div class="f" style="grid-column:1/-1"><label for="note"><svg class="ic"><use href="#i-pen"/></svg>Note (crampi, nausea, cosa hai mangiato…)</label><textarea id="note" data-k="note"></textarea></div>
 </div>
 <div class="hist" id="hist"></div>
 </div>
@@ -247,12 +287,12 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
 <div class="w">
 <h2>Vai dal medico subito o al pronto soccorso (112) se hai</h2>
 <ul>
-<li>sangue nelle feci o feci nere come catrame</li>
-<li>febbre sopra 38,5–39 che non scende</li>
-<li>dolore alla pancia forte o continuo</li>
-<li>urina scarsa o molto scura, bocca secca, giramenti di testa</li>
-<li>vomito che non ti fa tenere giù i liquidi</li>
-<li>diarrea da più di 3–4 giorni, o che torna da settimane</li>
+<li><svg class="ic"><use href="#i-blood"/></svg><span>sangue nelle feci o feci nere come catrame</span></li>
+<li><svg class="ic"><use href="#i-therm"/></svg><span>febbre sopra 38,5–39 che non scende</span></li>
+<li><svg class="ic"><use href="#i-pain"/></svg><span>dolore alla pancia forte o continuo</span></li>
+<li><svg class="ic"><use href="#i-dry"/></svg><span>urina scarsa o molto scura, bocca secca, giramenti di testa</span></li>
+<li><svg class="ic"><use href="#i-vomit"/></svg><span>vomito che non ti fa tenere giù i liquidi</span></li>
+<li><svg class="ic"><use href="#i-cal"/></svg><span>diarrea da più di 3–4 giorni, o che torna da settimane</span></li>
 </ul>
 </div>
 </section>
@@ -297,6 +337,9 @@ const e=get(cur),g=goal(e),m=ml(e),p=Math.round(m/g*100);
 $('#wday').textContent=cur===today?'Oggi hai bevuto':'Il '+fmtDay(cur)+' hai bevuto';
 $('#wml').textContent=m+' ml';
 $('#wbar').style.width=Math.min(100,p)+'%';
+{const n=Math.ceil(g/250),f=Math.floor((e.acqua||0)/250),sa=e.sali||0;let h='';
+for(let i=0;i<Math.max(n,f+sa);i++){const c=i<f?'full':i<f+sa?'sale':'empty';h+=`<svg class="ic ${c}"><use href="#i-${c==='sale'?'sachet':'glass'}"/></svg>`}
+$('#glasses').innerHTML=h}
 const miss=Math.max(0,g-m);
 $('#wtxt').textContent=p>=100?`${p}% dell'obiettivo (${g} ml): regolato bene`:p>=70?`${p}% di ${g} ml: quasi, mancano ${miss} ml`:`${p}% di ${g} ml: troppo poco, mancano ${miss} ml`;
 $('#wtxt').style.color=p>=100?'var(--ok)':p>=70?'var(--ink)':'var(--warn)';
