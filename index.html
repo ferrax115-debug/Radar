@@ -1,1 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="theme-color" content="#060410"/>
+  <title>Radar</title>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#060410; --card:rgba(24,12,48,.62); --line:rgba(155,93,255,.18);
+      --txt:#efe6ff; --mut:rgba(220,200,255,.6); --acc:#b68cff;
+      --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
+    }
+    html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100dvh}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 40% 0%,#1d0b35 0%,#0d0618 55%,var(--bg) 100%)}
+    .wrap{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 60px}
 
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .logo{font-size:28px;font-weight:700;letter-spacing:.02em;
+      background:linear-gradient(135deg,#fff,#c084fc 50%,#9b5dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .tabs{display:flex;gap:6px;background:rgba(155,93,255,.08);border:1px solid var(--line);border-radius:999px;padding:4px}
+    .tab{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer}
+    .tab.on{background:rgba(155,93,255,.28);color:#fff}
+    .panel{display:none}.panel.on{display:block}
+
+    h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:28px 0 12px;font-weight:600}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+    .hero h1{font-size:22px;font-weight:700}
+    .hero .sub{color:var(--mut);font-size:14px;margin-top:4px;line-height:1.5}
+    .km{text-align:right}.km b{font-size:30px;display:block}.km span{color:var(--mut);font-size:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .chip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+
+    /* alert */
+    .alert{border-color:rgba(248,113,113,.45);background:linear-gradient(135deg,rgba(248,113,113,.16),rgba(24,12,48,.6))}
+    .alert .t{font-size:18px;font-weight:700;color:#fecaca}
+    .alert p{margin-top:6px;line-height:1.55;font-size:15px}
+
+    /* status grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+    .st{position:relative;overflow:hidden}
+    .st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+    .st .ic{font-size:24px}
+    .st .nm{font-weight:600;margin-top:6px}
+    .st .bd{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+      padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+    .st .dt{color:var(--mut);font-size:13px;margin-top:8px;line-height:1.5}
+    .ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}.info{--c:var(--info)}
+
+    /* progress */
+    .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin:12px 0 6px;position:relative}
+    .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4ade80,#a3e635)}
+    .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+
+    /* timeline */
+    .tl{position:relative;padding-left:26px}
+    .tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--acc),rgba(155,93,255,.1))}
+    .ev{position:relative;margin-bottom:12px}
+    .ev::before{content:"";position:absolute;left:-22px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--acc));box-shadow:0 0 0 4px rgba(155,93,255,.15)}
+    .ev .when{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+    .ev .what{font-weight:600;margin-top:4px}
+    .ev ul{margin:8px 0 0 18px;color:var(--mut);font-size:14px;line-height:1.6}
+    .ev.now{border-color:rgba(248,113,113,.5)}
+
+    /* steps */
+    .steps{counter-reset:s;display:grid;gap:10px}
+    .step{display:flex;gap:12px;align-items:flex-start}
+    .step::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;
+      display:grid;place-items:center;font-weight:700;background:rgba(155,93,255,.25);color:#fff}
+    .step>div>b{display:block}.step span{color:var(--mut);font-size:14px;line-height:1.5}
+
+    .empty{text-align:center;color:var(--mut);padding:40px 18px;line-height:1.6}
+    .empty .ic{font-size:40px;margin-bottom:8px}
+    footer{margin-top:30px;color:var(--mut);font-size:12px;line-height:1.6}
+    @media (max-width:560px){.hero{grid-template-columns:1fr}.km{text-align:left}.tab{padding:8px 10px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Radar</div>
+    <nav class="tabs">
+      <button class="tab on" data-p="auto">🚗 Macchina</button>
+      <button class="tab" data-p="casa">🏠 Casa</button>
+      <button class="tab" data-p="lavoro">💼 Lavoro</button>
+    </nav>
+  </header>
+
+  <!-- ═════════ MACCHINA ═════════ -->
+  <section class="panel on" id="auto">
+
+    <div class="card hero">
+      <div>
+        <h1>VW Golf 8 · 2.0 TDI 115 CV</h1>
+        <div class="sub">Diesel · cambio manuale · allestimento Life<br>Immatricolata 06/2021 · comprata usata a gen 2025</div>
+        <div class="chips">
+          <span class="chip">≈ 2.600 km / mese</span>
+          <span class="chip">≈ 31.000 km / anno</span>
+          <span class="chip">Gomme 205/55 R16 4 stagioni</span>
+        </div>
+      </div>
+      <div class="km"><b>≈ 120.000</b><span>km oggi (dic 2026)</span></div>
+    </div>
+
+    <h2>Adesso</h2>
+    <div class="card alert">
+      <div class="t">🔧 Tagliando: fallo subito</div>
+      <p>Da quando l'hai comprata (64.864 km) hai fatto <b>≈ 55.000 km</b> e nelle mail <b>non c'è nessun cambio olio</b>.
+         Volkswagen chiede il tagliando ogni <b>30.000 km o 2 anni</b>, quindi molto probabilmente sei in ritardo.
+         La cinghia invece <b>non va cambiata adesso</b> (vedi sotto).</p>
+    </div>
+
+    <h2>Stato a colpo d'occhio</h2>
+    <div class="grid">
+      <div class="card st bad">
+        <div class="ic">🛢️</div><div class="nm">Tagliando (olio + filtri)</div>
+        <span class="bd">Probabilmente scaduto</span>
+        <div class="dt">Nessuna fattura dall'acquisto. Ogni 30.000 km o 2 anni.</div>
+      </div>
+      <div class="card st ok">
+        <div class="ic">⚙️</div><div class="nm">Cinghia distribuzione</div>
+        <span class="bd">OK fino a 210.000 km</span>
+        <div class="dt">Mancano ≈ 90.000 km, cioè circa fine 2029 al tuo ritmo.</div>
+      </div>
+      <div class="card st ok">
+        <div class="ic">💧</div><div class="nm">Liquido freni</div>
+        <span class="bd">Fatto 04/2026</span>
+        <div class="dt">Prossimo: 04/2028 (ogni 2 anni).</div>
+      </div>
+      <div class="card st ok">
+        <div class="ic">🛑</div><div class="nm">Pastiglie anteriori</div>
+        <span class="bd">Nuove 04/2026</span>
+        <div class="dt">Cambiate a 100.000 km. Dischi e posteriori: buono stato (07/2026).</div>
+      </div>
+      <div class="card st ok">
+        <div class="ic">🛞</div><div class="nm">Gomme</div>
+        <span class="bd">4 nuove nel 2026</span>
+        <div class="dt">2 ad aprile (100.000 km) + 2 a luglio (108.495 km). 4 stagioni.</div>
+      </div>
+      <div class="card st info">
+        <div class="ic">🛡️</div><div class="nm">Garanzia Premium 24 mesi</div>
+        <span class="bd">Scade ≈ inizio 2027</span>
+        <div class="dt">Vale solo con <b>tagliandi fatti da Tomasi Auto</b>. Un motivo in più per farlo da loro e subito.</div>
+      </div>
+      <div class="card st info">
+        <div class="ic">📋</div><div class="nm">Revisione</div>
+        <span class="bd">Prossima ≈ 06/2027</span>
+        <div class="dt">Prima revisione a giugno 2025 (prenotata con Tomasi). Poi ogni 2 anni.</div>
+      </div>
+      <div class="card st ok">
+        <div class="ic">🕹️</div><div class="nm">Olio cambio manuale</div>
+        <span class="bd">Nessuna scadenza</span>
+        <div class="dt">Sul manuale VW è "a vita". Nessun DSG da fare.</div>
+      </div>
+    </div>
+
+    <h2>Cinghia: quanto manca</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><b>120.000 km</b><span style="color:var(--mut)">cambio a 210.000 km</span></div>
+      <div class="bar"><i style="width:57%"></i></div>
+      <div class="scale"><span>0</span><span>57% usata · ≈ 90.000 km di margine</span><span>210k</span></div>
+      <div class="dt" style="color:var(--mut);font-size:13px;margin-top:10px;line-height:1.5">
+        È l'intervallo che Volkswagen indica per il 2.0 TDI della Golf 8. Alcuni ricambisti consigliano intervalli più corti,
+        ma è il loro consiglio commerciale, non la regola della casa. Non c'è bisogno di anticiparla a 150.000.</div>
+    </div>
+
+    <h2>Cosa è stato fatto (dalle mail)</h2>
+    <div class="tl">
+      <div class="card ev" style="--c:var(--acc)">
+        <div class="when"><span>gen 2025</span><span>64.864 km</span></div>
+        <div class="what">🤝 Acquisto da Tomasi Auto</div>
+        <ul><li>Usata, con Garanzia Premium 24 mesi</li></ul>
+      </div>
+      <div class="card ev" style="--c:var(--mut)">
+        <div class="when"><span>feb 2025</span><span>? km</span></div>
+        <div class="what">🔧 Appuntamento officina Tomasi</div>
+        <ul><li>La mail è solo un promemoria, non dice cosa è stato fatto</li></ul>
+      </div>
+      <div class="card ev" style="--c:var(--info)">
+        <div class="when"><span>mag–giu 2025</span><span>? km</span></div>
+        <div class="what">📋 Prima revisione</div>
+        <ul><li>Prenotazione con Tomasi (scadenza giugno 2025)</li></ul>
+      </div>
+      <div class="card ev" style="--c:var(--ok)">
+        <div class="when"><span>4 apr 2026</span><span>100.000 km</span></div>
+        <div class="what">🛑 Norauto Bussolengo · 312 €</div>
+        <ul><li>Pastiglie freni anteriori</li><li>Liquido freni + spurgo</li><li>2 gomme nuove</li><li><b>Olio NON cambiato</b></li></ul>
+      </div>
+      <div class="card ev" style="--c:var(--ok)">
+        <div class="when"><span>1 lug 2026</span><span>108.495 km</span></div>
+        <div class="what">🛞 Norauto Bussolengo · 178 €</div>
+        <ul><li>Altre 2 gomme nuove</li><li>Freni e ammortizzatori controllati: tutto OK</li></ul>
+      </div>
+      <div class="card ev" style="--c:var(--mut)">
+        <div class="when"><span>lug 2026</span><span>? km</span></div>
+        <div class="what">🔧 Appuntamento officina Tomasi</div>
+        <ul><li>Programmato, ma non c'è fattura: non si sa cosa è stato fatto</li></ul>
+      </div>
+      <div class="card ev now" style="--c:var(--bad)">
+        <div class="when"><span>13 dic 2026</span><span>≈ 120.000 km</span></div>
+        <div class="what">📩 Tomasi: "tagliando in scadenza"</div>
+        <ul><li>👉 Questo è il prossimo passo</li></ul>
+      </div>
+    </div>
+
+    <h2>Cosa fare, in ordine</h2>
+    <div class="card steps">
+      <div class="step"><div><b>Controlla il cruscotto</b><span>Schermo centrale → Veicolo → Manutenzione: ti dice quanti km o giorni mancano al tagliando.</span></div></div>
+      <div class="step"><div><b>Chiama Tomasi Auto · 0376 1719</b><span>Chiedi lo <b>storico manutenzione</b> (libretto service digitale VW, lo leggono dal telaio) e cosa è stato fatto a feb 2025 e lug 2026.</span></div></div>
+      <div class="step"><div><b>Prenota il tagliando da Tomasi</b><span>Olio + filtro olio, filtro aria, filtro abitacolo, filtro gasolio. Fallo da loro per tenere valida la garanzia.</span></div></div>
+      <div class="step"><div><b>Fatti controllare la frizione</b><span>Con ≈ 31.000 km l'anno su un manuale, meglio un'occhiata.</span></div></div>
+    </div>
+
+    <footer>Dati presi da: contratto d'acquisto Tomasi Auto, distinte Norauto del 04/2026 e del 07/2026, mail Tomasi.
+      I km di oggi sono una stima. Gli appuntamenti senza fattura sono segnati con "?".</footer>
+  </section>
+
+  <!-- ═════════ CASA ═════════ -->
+  <section class="panel" id="casa">
+    <div class="card empty"><div class="ic">🏠</div>Sezione Casa ancora da riempire<br><small>(bollette, scadenze, manutenzioni…)</small></div>
+  </section>
+
+  <!-- ═════════ LAVORO ═════════ -->
+  <section class="panel" id="lavoro">
+    <div class="card empty"><div class="ic">💼</div>Sezione Lavoro ancora da riempire</div>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+  });
+</script>
+</body>
+</html>
