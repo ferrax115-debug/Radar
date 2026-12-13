@@ -4,272 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pancia e idratazione</title>
-<meta name="claude:search" content="Diagramma di flusso animato delle possibili cause di diarrea e gas (virus, sigarette, mangiare poco, freddo) collegate all'intestino, con uno schema anatomico animato dell'apparato digerente. Include un contatore dell'acqua con obiettivo giornaliero e un diario dei sintomi giorno per giorno. Simile a un tracker di salute o a un registro dei sintomi.">
+<meta name="claude:search" content="Schema illustrato e animato del corpo con le possibili cause di diarrea e gas (virus, fumo, digiuno, freddo) che puntano agli organi colpiti, e il percorso del cibo dallo stomaco al retto. Contatore dell'acqua a bicchieri con obiettivo giornaliero e registro dei sintomi con grafico degli ultimi giorni. Simile a un tracker di salute illustrato.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#170e13);--ink:light-dark(#2a1420,#f6e9ee);--soft:light-dark(#6d5562,#bfa7b3);
---field:light-dark(#f7c9b6,#4a2230);--card:light-dark(#ffffff,#22141b);--line:light-dark(#ead7cf,#3d2531);
---water:light-dark(#1868d6,#5aa4ff);--warn:light-dark(#c4261d,#ff6b5e);--ok:light-dark(#1d7a4a,#5fd79a);
---gut:light-dark(#e07a7a,#e88b8b);--colon:light-dark(#c98a3e,#d9a160);--stom:light-dark(#d9576b,#e46d80)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a0f);--ink:light-dark(#2b1020,#f8e8ee);--soft:light-dark(#7a5d69,#c4a9b5);
+--field:light-dark(#f6b8a2,#3a1622);--torso:light-dark(#fde2d8,#4c1f2e);--line:light-dark(#efdfd8,#2e1b24);
+--water:light-dark(#1458c8,#62a8ff);--wbg:light-dark(#dde9fc,#0c182b);--red:light-dark(#c8261c,#ff6a5c);
+--stom:#d94f63;--gut:#ea8780;--colon:#c9853a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:20px}
-.w{max-width:1240px;margin:0 auto;padding:0 18px}
-section{padding:44px 0}
-.lead{max-width:68ch;color:var(--soft);margin:8px 0 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,b,output,.big{font-family:Outfit,Inter,sans-serif}
+h1{font-size:clamp(36px,5.4vw,56px);line-height:1;margin:0;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 22px;font-weight:800}
+h3{margin:0;font-size:22px;line-height:1.1}
+ul,ol{list-style:none;margin:0;padding:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.15em}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:0 14px;font-weight:600}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.cause:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-.hero{background:var(--field);padding:36px 0 44px}
-.hero p.k{font-size:18px;max-width:70ch;margin:10px 0 0}
-.status{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.pill{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
-/* flow */
-.flow{display:grid;grid-template-columns:minmax(0,1.5fr) 90px minmax(0,1fr);gap:0;margin-top:28px;align-items:stretch}
-.causes{display:grid;gap:12px}
-.cause{background:var(--card);border-radius:16px;padding:14px 16px;cursor:pointer;border:2px solid transparent;position:relative}
-.cause.on{border-color:var(--ink)}
-.cause h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.rank{font-size:14px;font-weight:600;color:var(--soft);font-family:Inter,sans-serif}
-.lvl{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--field)}
-.tree{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
-.tree li{padding-left:22px;position:relative;margin:3px 0}
-.tree li::before{content:"";position:absolute;left:6px;top:0;height:.8em;width:10px;border-left:2px solid var(--soft);border-bottom:2px solid var(--soft)}
-.tree .tree li{padding-left:22px}
-.pipes{display:grid;gap:12px}
-.pipe{display:flex;align-items:center}
-.pipe i{display:block;width:100%;border-radius:8px;
-background:repeating-linear-gradient(90deg,var(--ink) 0 12px,transparent 12px 22px);animation:flow 1s linear infinite;opacity:.85}
-.pipe i::after{content:"";display:none}
-@keyframes flow{to{background-position:22px 0}}
-.target{background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.target h3{font-size:26px}
-.target .out{background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px}
-.pulse{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.03)}}
-.note{font-size:13px;color:var(--soft);margin-top:10px}
-@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.pipes{display:none}
-.cause::after{content:"";position:absolute;right:18px;bottom:-12px;width:4px;height:12px;background:var(--ink)}
-.target{margin-top:22px}}
-/* anatomy */
-.ana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin-top:18px}
-.ana svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
-.z{transition:opacity .3s}
-svg[data-hl] .z{opacity:.18}
-svg[data-hl=esofago] #z-esofago,svg[data-hl=stomaco] #z-stomaco,svg[data-hl=tenue] #z-tenue,svg[data-hl=colon] #z-colon,svg[data-hl=retto] #z-retto{opacity:1}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;cursor:pointer;border:2px solid var(--line)}
-.steps li.on{border-color:var(--ink);background:var(--field)}
-.steps b.n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:Outfit}
-.steps p{margin:2px 0 0;font-size:15px}
-.who{font-size:13px;font-weight:600;color:var(--warn)}
-@media(max-width:760px){.ana{grid-template-columns:minmax(0,1fr)}}
+button{cursor:pointer;min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 18px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+/* hero */
+.hero{background:var(--field);padding:36px 0 0}
+.hg{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;align-items:end}
+.hero .sub{font-size:19px;margin:12px 0 26px;max-width:30ch}
+.read{padding-bottom:44px}
+.read small{font-weight:600;color:var(--soft);font-size:14px}
+.big{font-size:clamp(64px,9vw,104px);line-height:.9;font-weight:800;color:var(--water);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big span{font-size:22px;color:var(--ink);font-weight:500}
+.glasses{display:flex;flex-wrap:wrap;gap:2px;margin:16px 0 8px;font-size:34px;color:var(--water)}
+.glasses .e{opacity:.3}.glasses .f use{fill:currentColor;fill-opacity:.35}.glasses .s{color:#e0861a}
+#wtxt{font-weight:600;font-size:18px}#wtrend{color:var(--soft);font-size:14px;min-height:21px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.btns button{background:var(--water);color:#fff}.btns button.u{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btns .ic{font-size:20px}
+.mini{display:flex;flex-wrap:wrap;gap:18px;font-weight:600}.mini span{display:inline-flex;gap:6px;align-items:center}.mini .ic{font-size:22px}
+#map{width:100%;height:auto;max-height:78vh;display:block}
+.torso{fill:var(--torso)}
+.lb{font:600 15px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--torso);stroke-width:5px}.lb.inv{fill:#fff;stroke:none}
+.bl{font:700 15px Outfit,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:5px}
+.wire{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:7 7;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-14}}
+.gas{fill:var(--soft)}#pellet{fill:var(--ink)}
+.cz{cursor:pointer}.z,.cz{transition:opacity .3s}
+#map[data-hl] .z,#map[data-hl] .cz{opacity:.15}#map[data-hl] .on{opacity:1}
+.hint{font-size:14px;color:var(--soft);display:flex;gap:6px;align-items:center;margin:0 0 6px}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr)}.read{padding-bottom:36px}#map{max-height:none}}
+/* causes */
+.cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.c{padding:4px 24px 8px;border-left:2px solid var(--line);cursor:pointer;border-radius:4px}.c:first-child{border-left:0;padding-left:0}
+.c.on h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.cb{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;color:#fff;font-size:30px;margin-bottom:14px}
+.c h3 small{font:600 14px Inter,sans-serif;color:var(--soft);vertical-align:middle}
+.dots{display:flex;gap:4px;margin:8px 0 14px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--red)}
+.c ul li{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px}.c ul .ic{font-size:20px;color:var(--soft)}
+@media(max-width:900px){.cs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.c:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:520px){.cs{grid-template-columns:minmax(0,1fr)}.c{border-left:0;padding:0 0 22px;border-bottom:2px solid var(--line)}}
+/* path */
+.path{background:var(--ink);color:var(--bg)}.path h2 span{color:var(--field)}
+.pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative}
+.pl::before{content:"";position:absolute;left:10%;right:10%;top:36px;height:4px;background:repeating-linear-gradient(90deg,var(--field) 0 10px,transparent 10px 18px);animation:slide 1.2s linear infinite}
+@keyframes slide{to{background-position:18px 0}}
+.pl li{display:grid;align-content:start;justify-items:center;text-align:center;gap:6px;cursor:pointer;position:relative;padding:0 4px 8px;border-radius:12px}
+.st{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--field);color:var(--ink);font-size:38px}
+.pl li.on .st{background:var(--bg);box-shadow:0 0 0 4px var(--field)}
+.pl b{font-size:20px}.pl span:not(.st){font-size:14px;opacity:.8;max-width:18ch}
+.tag{font-size:22px;color:var(--field)}
+@media(max-width:700px){.pl{grid-template-columns:minmax(0,1fr);gap:14px}.pl::before{left:36px;right:auto;top:20px;bottom:20px;width:4px;height:auto;background:repeating-linear-gradient(180deg,var(--field) 0 10px,transparent 10px 18px)}
+.pl li{grid-template-columns:76px minmax(0,1fr) auto;justify-items:start;text-align:start;align-items:center;column-gap:14px}.pl li .st{grid-row:span 2}.pl li .tag{grid-row:1/3;grid-column:3}.pl span:not(.st){max-width:none}.pl li>b,.pl li>span:not(.st){grid-column:2}}
 /* water */
-.water{background:light-dark(#e8f1fd,#0f1d30)}
-.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px}
-.big{font-family:Outfit;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--water)}
-.bar{height:22px;border-radius:11px;background:light-dark(#cfe0f7,#1d3352);overflow:hidden;margin:12px 0 6px}
-.bar>span{display:block;height:100%;background:var(--water);border-radius:11px;transition:width .5s}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btns button.w2{border-color:var(--water);color:var(--water)}
-.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.rules li{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
-.verdict{font-weight:600;font-size:18px}
+.water{background:var(--wbg)}
+.wl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.wl li{display:grid;gap:4px}.wl .ic{font-size:48px;color:var(--water);margin-bottom:6px}.wl .no .ic{color:var(--red)}
+.wl b{font-size:26px;line-height:1}.wl span{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.wl{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.wl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* log */
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
-.f{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
-.f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
-.cnt{display:flex;align-items:center;gap:10px}
-.cnt output{font-family:Outfit;font-size:28px;min-width:2ch;text-align:center}
-.cnt button{width:44px;padding:0}
-select,input[type=date],textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px}
-textarea{min-height:90px;resize:vertical}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
-.sync{font-size:13px;color:var(--soft)}
-.hist{margin-top:22px;display:grid;gap:8px}
-.row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-.row .mini{height:12px;border-radius:6px;background:light-dark(#cfe0f7,#1d3352);overflow:hidden}
-.row .mini span{display:block;height:100%;background:var(--water)}
-.row small{color:var(--soft);font-size:13px}
-.tr{font-size:13px;font-weight:600}
-.up{color:var(--ok)}.dn{color:var(--warn)}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.wgrid{grid-template-columns:minmax(0,1fr)}}
-.red{background:var(--warn);color:#fff}
-.red ul{columns:2 260px;gap:28px;font-size:17px;padding-left:20px}
-.red a{color:#fff}
-footer{padding:24px 0 40px;font-size:13px;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){.pipe i,.pulse{animation:none}#pellet,.gas{display:none}}
-.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.15em}
-.badge{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:30px;color:#fff;flex:none}
-.cause{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
-.b-virus{background:#c4261d}.b-smoke{background:#6b5b55}.b-food{background:#e08a1e}.b-cold{background:#1868d6}
-.out{display:flex;gap:10px;align-items:center}.out .ic{font-size:30px;color:var(--stom)}
-.target h3{display:flex;gap:10px;align-items:center}.target h3 .ic{font-size:36px}
-.steps b.n{font-size:22px;width:48px;height:48px}.steps li{grid-template-columns:48px minmax(0,1fr)}
-.steps h3 small{font:600 13px Inter,sans-serif;color:var(--soft);margin-right:6px}
-.glasses{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 4px;font-size:34px;color:var(--water)}
-.glasses .ic.full{fill:currentColor;fill-opacity:.35}.glasses .ic.empty{opacity:.35}
-.glasses .ic.sale{color:#e08a1e;fill:currentColor;fill-opacity:.3}
-.rules li{display:flex;gap:12px;align-items:flex-start}.rules li .ic{font-size:26px;color:var(--water);margin-top:2px}
-.f label{display:flex;gap:8px;align-items:center}.f label .ic{font-size:22px;color:var(--stom)}
-.red ul{list-style:none;padding:0}.red li{display:flex;gap:12px;align-items:center;margin:0 0 12px;break-inside:avoid}
-.red li .ic{font-size:34px;background:#fff;color:var(--warn);border-radius:12px;padding:6px;width:46px;height:46px}
-@media(prefers-reduced-motion:no-preference){.badge.b-virus .ic{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
-.lvl{display:inline-flex;gap:3px;background:none;padding:0}.lvl i{width:10px;height:10px;border-radius:50%;background:var(--line)}.lvl i.on{background:var(--warn)}
-.tree li{display:flex;gap:8px;align-items:center}.tree li .ic{font-size:20px;color:var(--stom)}
-.hero p.k{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:20px}.hero p.k .ic{font-size:30px}
-.pill{display:inline-flex;gap:8px;align-items:center}.pill .ic{font-size:20px}
-.note{display:flex;gap:6px;align-items:center}.note .ic{font-size:18px}
-.who{display:inline-flex;gap:6px;align-items:center;background:var(--field);color:var(--ink);border-radius:999px;padding:2px 10px;margin-top:4px}.who .ic{font-size:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;list-style:none;padding:0;margin:0}
-.tiles li{background:var(--card);border-radius:16px;padding:16px 10px;display:grid;justify-items:center;text-align:center;gap:8px;font-weight:600;font-size:15px}
-.tiles .ic{font-size:42px;color:var(--water)}.tiles .no .ic{color:var(--warn)}
-.btns button{display:inline-flex;gap:4px;align-items:center}.btns .ic{font-size:20px}
-.top label{display:flex;gap:6px;align-items:center}
-.red h2{display:flex;gap:10px}
-.ana svg.ic{width:1em;height:1em;max-width:none;display:inline-block;margin:0}
+.lt{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:22px}.lt h2{margin:0}
+.lt label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=date],select,textarea{min-height:44px;border:0;border-radius:10px;background:var(--line);padding:8px 12px}
+.kk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border-top:2px solid var(--line)}
+.k{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:2px solid var(--line);font-weight:600;margin-right:24px}
+.k .ic{font-size:24px;color:var(--stom)}
+.k button{width:44px;padding:0;justify-content:center;background:var(--line);color:var(--ink);font-size:22px}
+.k output{font-size:30px;font-weight:700;min-width:2ch;text-align:center}
+label.k{grid-template-columns:28px minmax(0,1fr) minmax(0,140px)}
+.nt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 8px;margin-top:18px;font-weight:600}textarea{min-height:80px;resize:vertical;width:100%;grid-column:1/-1}.nt .ic{color:var(--stom);font-size:22px}
+.sync{font-size:13px;color:var(--soft);margin:10px 0 0}
+.chart{margin-top:36px}.chart h3{font-size:18px;margin-bottom:12px}
+.bars{display:flex;gap:6px;align-items:end;overflow-x:auto;padding-bottom:4px}
+.day{flex:0 0 52px;display:grid;justify-items:center;gap:4px;background:none;color:var(--ink);padding:6px 0;border-radius:10px;min-height:0;height:auto}
+.day.sel{background:var(--line)}
+.day .sc{color:var(--stom);font-size:13px;letter-spacing:-1px;height:14px;line-height:1}
+.col{width:26px;height:120px;background:var(--wbg);border-radius:6px;display:flex;align-items:end;overflow:hidden}
+.col i{display:block;width:100%;background:var(--water);border-radius:6px}.col i.low{background:var(--red)}
+.day .dl{font-size:12px;color:var(--soft);font-weight:500}.day .pc{font-size:12px;font-weight:700}
+.legend{font-size:13px;color:var(--soft);margin-top:8px}
+/* red */
+.red{background:var(--red);color:#fff}
+.rf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}
+.rf li{display:flex;gap:14px;align-items:center;font-size:18px;font-weight:600}
+.rf .ic{font-size:28px;width:52px;height:52px;padding:12px;border-radius:50%;background:#fff;color:var(--red)}
+@media(max-width:800px){.rf{grid-template-columns:minmax(0,1fr)}}
+footer{padding:22px 0 40px;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.wire,.pl::before{animation:none}#pellet,.gas{display:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5"/><circle cx="10.5" cy="11" r=".8"/><circle cx="13.5" cy="13" r=".8"/></symbol>
-<symbol id="i-cig" viewBox="0 0 24 24"><rect x="2" y="15" width="17" height="4" rx="1"/><path d="M15 15v4M21 15v4"/><path d="M17 11c0-2 2-2 2-4s-2-2-2-4M21 11c0-2 1-2 1-4"/></symbol>
-<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3v5a2 2 0 0 0 2 2v11M5 3v5M21 3c-2 1-2 4-2 7h2v11"/></symbol>
-<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l3 1.5-.2 3.4M20 13.5l-3-1.5.2-3.4"/></symbol>
-<symbol id="i-gut" viewBox="0 0 24 24"><path d="M5 21V5h14v13c0 2-2 2-4 3"/><path d="M8 8c4 0 8 0 8 2s-8 0-8 2 8 0 8 2-8 0-8 2"/></symbol>
-<symbol id="i-drops" viewBox="0 0 24 24"><path d="M8 3s-4 5-4 8a4 4 0 0 0 8 0c0-3-4-8-4-8zM17 10s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z"/></symbol>
-<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1A4.5 4.5 0 0 0 7 18z"/><path d="M5 21h2M11 21h3M17 21h2"/></symbol>
-<symbol id="i-dry" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
-<symbol id="i-mouth" viewBox="0 0 24 24"><path d="M3 11c3-3 15-3 18 0-3 6-15 6-18 0z"/><path d="M3 11h18"/></symbol>
-<symbol id="i-stom" viewBox="0 0 24 24"><path d="M9 2v4c0 2-4 3-4 8a6 6 0 0 0 12 3c1-3 3-4 3-7 0-3-3-4-5-3-2 1-3 0-3-1V2"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v15M6 12l6 6 6-6M5 21h14"/></symbol>
-<symbol id="i-glass" viewBox="0 0 24 24"><path d="M5 3h14l-2 18H7z"/><path d="M6 9h12"/></symbol>
-<symbol id="i-sachet" viewBox="0 0 24 24"><path d="M5 5l1.75-2 1.75 2 1.75-2 1.75 2 1.75-2 1.75 2 1.75-2L19 5v16H5z"/><path d="M9 12h6M12 9v6"/></symbol>
-<symbol id="i-therm" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
-<symbol id="i-pee" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
-<symbol id="i-swirl" viewBox="0 0 24 24"><path d="M4 19h16c1-3-1-5-3-5 1-3-1-5-4-5 1-3-1-5-3-5 0 2-2 3-3 5-2 0-3 2-2 4-2 1-2 4-1 6z"/></symbol>
-<symbol id="i-blood" viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M10 14h4M12 12v4"/></symbol>
-<symbol id="i-pain" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></symbol>
-<symbol id="i-vomit" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M9 8h.01M15 8h.01M10 12h4v5c0 2-4 2-4 0z"/></symbol>
-<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></symbol>
-<symbol id="i-nose" viewBox="0 0 24 24"><path d="M12 3c-1 4-4 9-4 12a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3c0-3-3-8-4-12z"/><path d="M9 18c-1 1-3 1-3-1M15 18c1 1 3 1 3-1"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 10V3.5a1.5 1.5 0 0 1 3 0V10M13 10V4.5a1.5 1.5 0 0 1 3 0V11M16 11V7.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.5L7 14"/></symbol>
-<symbol id="i-fast" viewBox="0 0 24 24"><path d="M3 8h7M2 12h6M3 16h7M12 6l6 6-6 6M16 6l6 6-6 6"/></symbol>
-<symbol id="i-salt" viewBox="0 0 24 24"><path d="M8 9h8l-1 12H9z"/><path d="M9 9a3 3 0 0 1 6 0M11 13h.01M13 15h.01M11 17h.01"/></symbol>
-<symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 22V8M12 8c-3-1-3-4-3-6 3 1 3 4 3 6zM12 13c-3-1-4-3-4-5 3 0 4 2 4 5zM12 13c3-1 4-3 4-5-3 0-4 2-4 5zM12 18c-3-1-4-3-4-5 3 0 4 2 4 5zM12 18c3-1 4-3 4-5-3 0-4 2-4 5z"/></symbol>
-<symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
-<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
-<symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6l4 1c2 .5 3 2 2.5 4l-1 5H10l-4-6c-1-1.5 1-3 2.5-2L9 14"/></symbol>
-</svg>
-
-<header class="hero">
-<div class="w">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<header class="hero"><div class="w hg">
+<div class="read">
 <h1>Pancia e idratazione</h1>
-<p class="k"><svg class="ic"><use href="#i-virus"/></svg> + <svg class="ic"><use href="#i-cig"/></svg> + <svg class="ic"><use href="#i-plate"/></svg> = <svg class="ic"><use href="#i-gut"/></svg> &nbsp;·&nbsp; Prima cosa: <b>bere</b> <svg class="ic"><use href="#i-glass"/></svg></p>
-<div class="status" id="status"><span class="pill">Caricamento…</span></div>
-<div class="flow" aria-label="Diagramma di flusso delle cause">
-<div class="causes" id="causes">
-<div class="cause" tabindex="0" data-z="tenue"><span class="badge b-virus"><svg class="ic"><use href="#i-virus"/></svg></span><div><h3><span class="rank">1º</span> Virus <span class="lvl" title="probabilità alta" aria-label="probabilità alta"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></h3><ul class="tree"><li><svg class="ic"><use href="#i-nose"/></svg><span>Stesso del raffreddore</span></li><li><svg class="ic"><use href="#i-gut"/></svg><span>Infiamma il tenue</span></li><li><svg class="ic"><use href="#i-clock"/></svg><span>2–4 giorni</span></li><li><svg class="ic"><use href="#i-hand"/></svg><span>Lava le mani</span></li></ul></div></div>
-<div class="cause" tabindex="0" data-z="colon"><span class="badge b-smoke"><svg class="ic"><use href="#i-cig"/></svg></span><div><h3><span class="rank">2º</span> Sigarette <span class="lvl" title="probabilità media-alta" aria-label="probabilità media-alta"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></h3><ul class="tree"><li><svg class="ic"><use href="#i-cig"/></svg><span>Nicotina</span></li><li><svg class="ic"><use href="#i-fast"/></svg><span>Intestino più veloce</span></li><li><svg class="ic"><use href="#i-drops"/></svg><span>Meno acqua riassorbita</span></li><li><svg class="ic"><use href="#i-stom"/></svg><span>Peggio a stomaco vuoto</span></li></ul></div></div>
-<div class="cause" tabindex="0" data-z="stomaco"><span class="badge b-food"><svg class="ic"><use href="#i-plate"/></svg></span><div><h3><span class="rank">3º</span> Poco cibo e acqua <span class="lvl" title="probabilità media" aria-label="probabilità media"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></h3><ul class="tree"><li><svg class="ic"><use href="#i-glass"/></svg><span>Poca acqua</span></li><li><svg class="ic"><use href="#i-salt"/></svg><span>Sali persi</span></li><li><svg class="ic"><use href="#i-wheat"/></svg><span>Niente fibre</span></li><li><svg class="ic"><use href="#i-cloud"/></svg><span>Più gas</span></li></ul></div></div>
-<div class="cause" tabindex="0" data-z=""><span class="badge b-cold"><svg class="ic"><use href="#i-snow"/></svg></span><div><h3><span class="rank">4º</span> Freddo <span class="lvl" title="probabilità bassa" aria-label="probabilità bassa"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></h3><ul class="tree"><li><svg class="ic"><use href="#i-ban"/></svg><span>Non causa diarrea</span></li><li><svg class="ic"><use href="#i-house"/></svg><span>Al chiuso girano virus</span></li><li><svg class="ic"><use href="#i-nose"/></svg><span>Spiega il naso rosso</span></li></ul></div></div>
-</div>
-<div class="pipes" aria-hidden="true" id="pipes"></div>
-<div class="target pulse">
-<h3><svg class="ic"><use href="#i-gut"/></svg> Intestino</h3>
-<div class="out"><svg class="ic"><use href="#i-drops"/></svg><span><b>Feci molli</b></span></div>
-<div class="out"><svg class="ic"><use href="#i-cloud"/></svg><span><b>Gas e odore</b></span></div>
-<div class="out"><svg class="ic"><use href="#i-dry"/></svg><span><b>Rischio disidratazione</b></span></div>
-</div>
-</div>
-<p class="note"><svg class="ic"><use href="#i-tap"/></svg> Tocca una causa · stima, non diagnosi</p>
-</div>
-</header>
-
-<section id="anatomia">
-<div class="w">
-<h2>Chi viene prima</h2>
-<p class="lead">Prima lo stomaco, ma la diarrea nasce nell'intestino.</p>
-<div class="ana">
-<svg id="body" viewBox="0 0 440 530" role="img" aria-label="Schema dell'apparato digerente">
-<g id="z-esofago" class="z"><path d="M200 12 L205 122" stroke="var(--stom)" stroke-width="12" stroke-linecap="round" fill="none"/>
-<text x="216" y="66" font-size="15" fill="currentColor">Esofago</text></g>
-<g id="z-colon" class="z"><path d="M120 420 L116 252 L308 252 L308 420 C308 455 262 446 232 462" stroke="var(--colon)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="326" y="345" font-size="15" fill="currentColor">Colon</text>
-<text x="326" y="363" font-size="12" fill="currentColor">riassorbe l'acqua</text>
-<circle class="gas" cx="300" cy="400" r="5" fill="var(--soft)" opacity=".6"><animate attributeName="cy" values="410;300;410" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="5s" repeatCount="indefinite"/></circle>
-<circle class="gas" cx="124" cy="380" r="4" fill="var(--soft)" opacity=".6"><animate attributeName="cy" values="390;280;390" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="6s" repeatCount="indefinite"/></circle></g>
-<g id="z-stomaco" class="z"><path d="M205 122 C198 165 214 218 250 234 C287 249 314 216 306 180 C300 146 266 126 236 131 C222 133 212 129 205 122 Z" fill="var(--stom)"/>
-<text x="232" y="192" font-size="15" fill="#fff" font-weight="600">Stomaco</text></g>
-<g id="z-tenue" class="z"><path d="M232 244 C205 266 168 270 168 292 C168 314 272 302 272 322 C272 344 168 332 168 354 C168 376 272 364 272 386 C272 408 156 402 128 414" stroke="var(--gut)" stroke-width="14" stroke-linecap="round" fill="none"/>
-<text x="140" y="452" font-size="14" fill="currentColor">Intestino tenue</text></g>
-<g id="z-retto" class="z"><path d="M232 462 L216 508" stroke="var(--colon)" stroke-width="16" stroke-linecap="round"/>
-<text x="232" y="512" font-size="14" fill="currentColor">Retto</text></g>
-<circle id="pellet" r="6" fill="currentColor"><animateMotion dur="10s" repeatCount="indefinite" path="M200 12 L205 122 C230 140 290 160 290 200 C285 235 250 240 232 244 C205 266 168 270 168 292 C168 314 272 302 272 322 C272 344 168 332 168 354 C168 376 272 364 272 386 C272 408 156 402 120 420 L116 252 L308 252 L308 420 C308 455 262 446 232 462 L216 508"/></circle>
-</svg>
-<ol class="steps" id="steps"><li data-z="esofago"><b class="n"><svg class="ic"><use href="#i-mouth"/></svg></b><div><h3><small>1</small>Bocca, esofago</h3><p>Il cibo scende</p></div></li><li data-z="stomaco"><b class="n"><svg class="ic"><use href="#i-stom"/></svg></b><div><h3><small>2</small>Stomaco</h3><p>Primo organo · raramente diarrea</p><span class="who"><svg class="ic"><use href="#i-plate"/></svg> digiuno</span></div></li><li data-z="tenue"><b class="n"><svg class="ic"><use href="#i-gut"/></svg></b><div><h3><small>3</small>Intestino tenue</h3><p>Assorbe · il virus lo infiamma</p><span class="who"><svg class="ic"><use href="#i-virus"/></svg> virus</span></div></li><li data-z="colon"><b class="n"><svg class="ic"><use href="#i-gut"/></svg></b><div><h3><small>4</small>Colon</h3><p>Riassorbe acqua · fa i gas</p><span class="who"><svg class="ic"><use href="#i-cig"/></svg> nicotina</span></div></li><li data-z="retto"><b class="n"><svg class="ic"><use href="#i-down"/></svg></b><div><h3><small>5</small>Retto</h3><p>Sangue o nero: medico</p><span class="who"><svg class="ic"><use href="#i-blood"/></svg> allarme</span></div></li></ol>
-</div>
-</div>
-</section>
-
-<section class="water" id="acqua">
-<div class="w">
-<h2>Il bere</h2>
-<div class="wgrid">
-<div>
-<p class="lead" style="margin:0" id="wday">Oggi</p>
-<div class="big" id="wml">0 ml</div>
-<div class="glasses" id="glasses" aria-label="Bicchieri bevuti"></div>
-<div class="bar"><span id="wbar" style="width:0%"></span></div>
-<div id="wtxt" class="verdict">—</div>
-<div id="wtrend" class="lead"></div>
+<p class="sub">Probabile virus, peggiorato da fumo e digiuno. Prima di tutto: bere.</p>
+<small id="wday">Oggi</small>
+<div class="big"><span id="wml" style="font:inherit;color:inherit">0</span><span id="wgoal">/ 2000 ml</span></div>
+<div class="glasses" id="glasses" aria-label="Bicchieri"></div>
+<div id="wtxt">—</div><div id="wtrend"></div>
 <div class="btns">
-<button class="w2" data-add="acqua" data-v="250"><svg class="ic"><use href="#i-glass"/></svg> +250</button>
-<button class="w2" data-add="acqua" data-v="500"><svg class="ic"><use href="#i-glass"/></svg><svg class="ic"><use href="#i-glass"/></svg> +500</button>
-<button class="w2" data-add="sali" data-v="1"><svg class="ic"><use href="#i-sachet"/></svg> +sali</button>
-<button data-add="acqua" data-v="-250" aria-label="Annulla 250 ml">↶ −250</button>
+<button data-add="acqua" data-v="250"><svg class="ic" aria-hidden="true"><use href="#i-glass"/></svg> +250</button>
+<button data-add="acqua" data-v="500"><svg class="ic" aria-hidden="true"><use href="#i-glass"/></svg> +500</button>
+<button data-add="sali" data-v="1"><svg class="ic" aria-hidden="true"><use href="#i-sachet"/></svg> sali</button>
+<button class="u" data-add="acqua" data-v="-250" aria-label="Togli 250 ml">−250</button>
 </div>
+<div class="mini" id="mini"></div>
 </div>
-<ul class="tiles"><li class=""><svg class="ic"><use href="#i-glass"/></svg><span>2 L al giorno</span></li><li class=""><svg class="ic"><use href="#i-drops"/></svg><span>+250 ml ogni scarica</span></li><li class=""><svg class="ic"><use href="#i-therm"/></svg><span>+500 ml con febbre</span></li><li class=""><svg class="ic"><use href="#i-sachet"/></svg><span>Sali reidratanti</span></li><li class="no"><svg class="ic"><use href="#i-ban"/></svg><span>Niente alcol, bibite, latte</span></li><li class=""><svg class="ic"><use href="#i-pee"/></svg><span>Urina chiara = ok</span></li></ul>
-</div>
-</div>
-</section>
+<div><p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg> tocca una causa o un organo</p><svg id="map" viewBox="0 0 520 580" role="img" aria-label="Schema del corpo: le cause e gli organi che colpiscono">
+<path class="torso" d="M170 30 C170 0 350 0 350 30 L352 70 C430 80 478 120 478 190 L478 580 L42 580 L42 190 C42 120 90 80 168 70 Z"/>
+<g class="z" data-z="colon"><path d="M190 460 L186 292 L378 292 L378 460 C378 495 332 486 302 502" stroke="var(--colon)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle class="gas" cx="370" cy="440" r="5"><animate attributeName="cy" values="450;320;450" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="5s" repeatCount="indefinite"/></circle>
+<circle class="gas" cx="194" cy="420" r="4"><animate attributeName="cy" values="430;310;430" dur="6.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="6.5s" repeatCount="indefinite"/></circle>
+<text x="392" y="372" class="lb">Colon</text></g>
+<g class="z" data-z="esofago"><path d="M270 52 L275 162" stroke="var(--stom)" stroke-width="12" stroke-linecap="round"/><text x="288" y="112" class="lb">Esofago</text></g>
+<g class="z" data-z="stomaco"><path d="M275 162 C268 205 284 258 320 274 C357 289 384 256 376 220 C370 186 336 166 306 171 C292 173 282 169 275 162 Z" fill="var(--stom)"/><text x="296" y="234" class="lb inv">Stomaco</text></g>
+<g class="z" data-z="tenue"><path d="M302 284 C275 306 238 310 238 332 C238 354 342 342 342 362 C342 384 238 372 238 394 C238 416 342 404 342 426 C342 448 226 442 198 454" stroke="var(--gut)" stroke-width="14" stroke-linecap="round" fill="none"/><text x="250" y="478" class="lb">Tenue</text></g>
+<g class="z" data-z="retto"><path d="M302 502 L288 560" stroke="var(--colon)" stroke-width="16" stroke-linecap="round"/><text x="306" y="548" class="lb">Retto</text></g>
+<circle id="pellet" r="6"><animateMotion dur="11s" repeatCount="indefinite" path="M270 52 L275 162 C300 180 360 200 360 240 C355 275 320 280 302 284 C275 306 238 310 238 332 C238 354 342 342 342 362 C342 384 238 372 238 394 C238 416 342 404 342 426 C342 448 226 442 190 460 L186 292 L378 292 L378 460 C378 495 332 486 302 502 L288 560"/></circle>
+<g class="cz" data-z="stomaco" tabindex="0" role="button" aria-label="Digiuno"><path class="wire" d="M432 160 376 205"/><circle cx="462" cy="150" r="30" fill="#e0861a"/><use href="#i-plate" x="446" y="134" width="32" height="32" color="#fff"/><text x="462" y="200" text-anchor="middle" class="bl">Digiuno</text></g>
+<g class="cz" data-z="tenue" tabindex="0" role="button" aria-label="Virus"><path class="wire" d="M94 336 236 350"/><circle cx="64" cy="330" r="30" fill="var(--red)"/><use href="#i-virus" x="48" y="314" width="32" height="32" color="#fff"/><text x="64" y="380" text-anchor="middle" class="bl">Virus</text></g>
+<g class="cz" data-z="colon" tabindex="0" role="button" aria-label="Fumo"><path class="wire" d="M432 424 392 420"/><circle cx="462" cy="420" r="30" fill="#6e5d57"/><use href="#i-cig" x="446" y="404" width="32" height="32" color="#fff"/><text x="462" y="470" text-anchor="middle" class="bl">Fumo</text></g>
+<g class="cz" data-z="" tabindex="0" role="button" aria-label="Freddo"><path class="wire" d="M94 170 150 196"/><g transform="translate(138 184)"><circle cx="12" cy="12" r="15" fill="var(--bg)"/><use href="#i-ban" width="24" height="24" color="var(--red)"/></g><circle cx="64" cy="160" r="30" fill="#1458c8"/><use href="#i-snow" x="48" y="144" width="32" height="32" color="#fff"/><text x="64" y="210" text-anchor="middle" class="bl">Freddo</text></g>
+</svg></div>
+</div></header>
 
-<section id="registro">
-<div class="w">
-<div class="top">
-<h2>Registro</h2>
-<div><label for="day" style="font-size:14px;font-weight:600"><svg class="ic"><use href="#i-cal"/></svg> Giorno</label><input type="date" id="day"></div>
-</div>
+<section><div class="w">
+<h2>Le cause, in ordine</h2>
+<ol class="cs" id="causes"><li class="c" data-z="tenue" tabindex="0" role="button"><span class="cb" style="background:var(--red)"><svg class="ic" aria-hidden="true"><use href="#i-virus"/></svg></span><h3><small>1º</small> Virus</h3><span class="dots" aria-label="probabilità alta"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><ul><li><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg>come il raffreddore</li><li><svg class="ic" aria-hidden="true"><use href="#i-gut"/></svg>infiamma il tenue</li><li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>2–4 giorni</li><li><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>lava le mani</li></ul></li><li class="c" data-z="colon" tabindex="0" role="button"><span class="cb" style="background:#6e5d57"><svg class="ic" aria-hidden="true"><use href="#i-cig"/></svg></span><h3><small>2º</small> Fumo</h3><span class="dots" aria-label="probabilità media-alta"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><ul><li><svg class="ic" aria-hidden="true"><use href="#i-cig"/></svg>nicotina</li><li><svg class="ic" aria-hidden="true"><use href="#i-fast"/></svg>intestino più veloce</li><li><svg class="ic" aria-hidden="true"><use href="#i-drops"/></svg>meno acqua riassorbita</li><li><svg class="ic" aria-hidden="true"><use href="#i-stom"/></svg>peggio a digiuno</li></ul></li><li class="c" data-z="stomaco" tabindex="0" role="button"><span class="cb" style="background:#e0861a"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg></span><h3><small>3º</small> Digiuno</h3><span class="dots" aria-label="probabilità media"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span><ul><li><svg class="ic" aria-hidden="true"><use href="#i-glass"/></svg>poca acqua</li><li><svg class="ic" aria-hidden="true"><use href="#i-salt"/></svg>sali persi</li><li><svg class="ic" aria-hidden="true"><use href="#i-wheat"/></svg>niente fibre</li><li><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>più gas</li></ul></li><li class="c" data-z="" tabindex="0" role="button"><span class="cb" style="background:#1458c8"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></span><h3><small>4º</small> Freddo</h3><span class="dots" aria-label="probabilità bassa"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span><ul><li><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg>non dà diarrea</li><li><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>al chiuso girano virus</li><li><svg class="ic" aria-hidden="true"><use href="#i-nose"/></svg>spiega il naso rosso</li></ul></li></ol>
+</div></section>
+
+<section class="path"><div class="w">
+<h2>Chi viene prima <span>→</span> stomaco, poi intestino</h2>
+<ol class="pl" id="steps"><li data-z="esofago" tabindex="0" role="button"><span class="st"><svg class="ic" aria-hidden="true"><use href="#i-mouth"/></svg></span><b>Bocca</b><span>il cibo scende</span></li><li data-z="stomaco" tabindex="0" role="button"><span class="st"><svg class="ic" aria-hidden="true"><use href="#i-stom"/></svg></span><b>Stomaco</b><span>primo, ma raramente diarrea</span><svg class="ic tag" aria-hidden="true"><use href="#i-plate"/></svg></li><li data-z="tenue" tabindex="0" role="button"><span class="st"><svg class="ic" aria-hidden="true"><use href="#i-gut"/></svg></span><b>Tenue</b><span>assorbe; il virus lo infiamma</span><svg class="ic tag" aria-hidden="true"><use href="#i-virus"/></svg></li><li data-z="colon" tabindex="0" role="button"><span class="st"><svg class="ic" aria-hidden="true"><use href="#i-gut"/></svg></span><b>Colon</b><span>riassorbe acqua, fa i gas</span><svg class="ic tag" aria-hidden="true"><use href="#i-cig"/></svg></li><li data-z="retto" tabindex="0" role="button"><span class="st"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><b>Retto</b><span>sangue o nero: medico</span><svg class="ic tag" aria-hidden="true"><use href="#i-blood"/></svg></li></ol>
+</div></section>
+
+<section class="water"><div class="w">
+<h2>Quanto bere</h2>
+<ul class="wl"><li class=""><svg class="ic" aria-hidden="true"><use href="#i-glass"/></svg><b>2 L</b><span>base al giorno</span></li><li class=""><svg class="ic" aria-hidden="true"><use href="#i-drops"/></svg><b>+250 ml</b><span>per ogni scarica</span></li><li class=""><svg class="ic" aria-hidden="true"><use href="#i-therm"/></svg><b>+500 ml</b><span>con febbre</span></li><li class=""><svg class="ic" aria-hidden="true"><use href="#i-sachet"/></svg><b>Sali</b><span>reidratanti, i migliori</span></li><li class="no"><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg><b>No</b><span>alcol, bibite, latte</span></li><li class=""><svg class="ic" aria-hidden="true"><use href="#i-pee"/></svg><b>Chiara</b><span>urina = ok</span></li></ul>
+</div></section>
+
+<section id="registro"><div class="w">
+<div class="lt"><h2>Registro</h2><label>Giorno<input type="date" id="day"></label></div>
+<div class="kk"><div class="k"><svg class="ic" aria-hidden="true"><use href="#i-drops"/></svg><span>Scariche</span><button data-add="scariche" data-v="-1" aria-label="Scariche meno">−</button><output id="o-scariche">0</output><button data-add="scariche" data-v="1" aria-label="Scariche più">+</button></div><div class="k"><svg class="ic" aria-hidden="true"><use href="#i-cig"/></svg><span>Sigarette</span><button data-add="sigarette" data-v="-1" aria-label="Sigarette meno">−</button><output id="o-sigarette">0</output><button data-add="sigarette" data-v="1" aria-label="Sigarette più">+</button></div><div class="k"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg><span>Pasti</span><button data-add="pasti" data-v="-1" aria-label="Pasti meno">−</button><output id="o-pasti">0</output><button data-add="pasti" data-v="1" aria-label="Pasti più">+</button></div><label class="k"><svg class="ic" aria-hidden="true"><use href="#i-swirl"/></svg><span>Feci</span><select id="feci" data-k="feci"><option value="">—</option><option value="normali">normali</option><option value="molli">molli</option><option value="liquide">liquide</option></select></label><label class="k"><svg class="ic" aria-hidden="true"><use href="#i-pee"/></svg><span>Urina</span><select id="urina" data-k="urina"><option value="">—</option><option value="chiara">chiara</option><option value="gialla">gialla</option><option value="scura">scura</option></select></label><label class="k"><svg class="ic" aria-hidden="true"><use href="#i-therm"/></svg><span>Febbre</span><select id="febbre" data-k="febbre"><option value="">—</option><option value="no">no</option><option value="si">sì</option></select></label></div>
+<label class="nt"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg> Note<textarea id="note" data-k="note"></textarea></label>
 <p class="sync" id="sync">Collegamento…</p>
-<div class="form">
-<div class="f"><label><svg class="ic"><use href="#i-drops"/></svg>Scariche</label><div class="cnt"><button data-add="scariche" data-v="-1" aria-label="meno">−</button><output id="o-scariche">0</output><button data-add="scariche" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label><svg class="ic"><use href="#i-cig"/></svg>Sigarette</label><div class="cnt"><button data-add="sigarette" data-v="-1" aria-label="meno">−</button><output id="o-sigarette">0</output><button data-add="sigarette" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label><svg class="ic"><use href="#i-plate"/></svg>Pasti</label><div class="cnt"><button data-add="pasti" data-v="-1" aria-label="meno">−</button><output id="o-pasti">0</output><button data-add="pasti" data-v="1" aria-label="più">+</button></div></div>
-<div class="f"><label for="feci"><svg class="ic"><use href="#i-swirl"/></svg>Feci</label><select id="feci" data-k="feci"><option value="">—</option><option>normali</option><option>molli</option><option>liquide</option></select></div>
-<div class="f"><label for="urina"><svg class="ic"><use href="#i-pee"/></svg>Urina</label><select id="urina" data-k="urina"><option value="">—</option><option>chiara</option><option>gialla</option><option>scura</option></select></div>
-<div class="f"><label for="febbre"><svg class="ic"><use href="#i-therm"/></svg>Febbre</label><select id="febbre" data-k="febbre"><option value="">—</option><option value="no">no</option><option value="si">sì</option></select></div>
-<div class="f" style="grid-column:1/-1"><label for="note"><svg class="ic"><use href="#i-pen"/></svg>Note</label><textarea id="note" data-k="note"></textarea></div>
-</div>
-<div class="hist" id="hist"></div>
-</div>
-</section>
+<div class="chart"><h3>Ultimi giorni</h3><div class="bars" id="hist"></div>
+<p class="legend">Colonna = acqua bevuta sull'obiettivo · rossa sotto il 70% · puntini = scariche</p></div>
+</div></section>
 
-<section class="red">
-<div class="w">
+<section class="red"><div class="w">
 <h2>Medico subito · 112</h2>
-<ul><li><svg class="ic"><use href="#i-blood"/></svg><span>Sangue o feci nere</span></li><li><svg class="ic"><use href="#i-therm"/></svg><span>Febbre oltre 38,5</span></li><li><svg class="ic"><use href="#i-pain"/></svg><span>Dolore forte</span></li><li><svg class="ic"><use href="#i-dry"/></svg><span>Urina scura, giramenti</span></li><li><svg class="ic"><use href="#i-vomit"/></svg><span>Vomito continuo</span></li><li><svg class="ic"><use href="#i-cal"/></svg><span>Oltre 3–4 giorni</span></li></ul>
-</div>
-</section>
+<ul class="rf"><li><svg class="ic" aria-hidden="true"><use href="#i-blood"/></svg>sangue o feci nere</li><li><svg class="ic" aria-hidden="true"><use href="#i-therm"/></svg>febbre oltre 38,5</li><li><svg class="ic" aria-hidden="true"><use href="#i-pain"/></svg>dolore forte</li><li><svg class="ic" aria-hidden="true"><use href="#i-dry"/></svg>urina scura, giramenti</li><li><svg class="ic" aria-hidden="true"><use href="#i-vomit"/></svg>vomito continuo</li><li><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>oltre 3–4 giorni</li></ul>
+</div></section>
 <footer><div class="w">Informazioni generali, non una diagnosi.</div></footer>
-
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -280,100 +186,81 @@ const fmtDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).
 const blank=day=>({data:day,acqua:0,sali:0,scariche:0,sigarette:0,pasti:0,feci:'',urina:'',febbre:'',note:'',agg:0});
 const goal=e=>2000+250*(e.scariche||0)+(e.febbre==='si'?500:0);
 const ml=e=>(e.acqua||0)+250*(e.sali||0);
+const pct=e=>Math.round(ml(e)/goal(e)*100);
 const LS='pancia-diario-v1';
 let days={},cur=today,db=null;
 try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}};
 const get=k=>days[k]||blank(k);
 const setSync=t=>{$('#sync').textContent=t};
+const ic=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
 
-/* pipes: one per cause, thickness by rank */
-const cs=$$('.cause');
-$('#pipes').innerHTML=cs.map((c,i)=>`<div class="pipe"><i style="height:${[10,7,5,2][i]}px"></i></div>`).join('');
-const sizePipes=()=>{const ps=$$('.pipe');cs.forEach((c,i)=>{if(ps[i])ps[i].style.height=c.offsetHeight+'px'})};
-const roP=new ResizeObserver(sizePipes);cs.forEach(c=>roP.observe(c));
+const map=$('#map');
+function hl(z){if(z)map.dataset.hl=z;else delete map.dataset.hl;
+$$('[data-z]').forEach(el=>el.classList.toggle('on',!!z&&el.dataset.z===z))}
+$$('[data-z]').forEach(el=>{
+const go=()=>{const z=el.dataset.z;const nz=map.dataset.hl===z?'':z;hl(nz);
+if(nz&&!el.closest('#map')){const r=map.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)map.scrollIntoView({behavior:'smooth',block:'center'})}};
+el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 
-/* highlight */
-const svg=$('#body');
-function hl(z){if(z)svg.dataset.hl=z;else delete svg.dataset.hl;
-$$('.steps li').forEach(l=>l.classList.toggle('on',l.dataset.z===z));
-cs.forEach(c=>c.classList.toggle('on',!!z&&c.dataset.z===z))}
-cs.forEach(c=>{const go=()=>{const z=c.dataset.z;if(!z){hl('');return}hl(svg.dataset.hl===z?'':z);if(svg.dataset.hl)$('#anatomia').scrollIntoView({behavior:'smooth'})};
-c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
-$$('.steps li').forEach(l=>l.addEventListener('click',()=>hl(svg.dataset.hl===l.dataset.z?'':l.dataset.z)));
-
-/* render */
 function prevOf(k){return Object.keys(days).filter(d=>d<k).sort().pop()}
 function render(){
-const e=get(cur),g=goal(e),m=ml(e),p=Math.round(m/g*100);
+const e=get(cur),g=goal(e),m=ml(e),p=pct(e),miss=Math.max(0,g-m);
 $('#wday').textContent=cur===today?'Oggi':fmtDay(cur);
-$('#wml').textContent=m+' ml';
-$('#wbar').style.width=Math.min(100,p)+'%';
-{const n=Math.ceil(g/250),f=Math.floor((e.acqua||0)/250),sa=e.sali||0;let h='';
-for(let i=0;i<Math.max(n,f+sa);i++){const c=i<f?'full':i<f+sa?'sale':'empty';h+=`<svg class="ic ${c}"><use href="#i-${c==='sale'?'sachet':'glass'}"/></svg>`}
-$('#glasses').innerHTML=h}
-const miss=Math.max(0,g-m);
-$('#wtxt').textContent=p>=100?`✓ ${p}% · regolato bene`:p>=70?`${p}% · quasi, mancano ${miss} ml`:`${p}% · poco, mancano ${miss} ml`;
-$('#wtxt').style.color=p>=100?'var(--ok)':p>=70?'var(--ink)':'var(--warn)';
-const pk=prevOf(cur);let t='';
-if(pk){const q=get(pk),pp=Math.round(ml(q)/goal(q)*100);const d=p-pp;
-t=`vs ${fmtDay(pk)}: ${d>0?'↑ +'+d+'%':d<0?'↓ '+d+'%':'='}`;
-const ds=(e.scariche||0)-(q.scariche||0);if(e.scariche||q.scariche)t+=` · scariche ${ds<0?'↓ bene':ds>0?'↑':'='}`}
-$('#wtrend').textContent=t;
+$('#wml').textContent=m;$('#wgoal').textContent='/ '+g+' ml';
+const n=Math.ceil(g/250),f=Math.floor((e.acqua||0)/250),sa=e.sali||0;let h='';
+for(let i=0;i<Math.max(n,f+sa);i++){const c=i<f?'f':i<f+sa?'s':'e';h+=`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${c==='s'?'sachet':'glass'}"/></svg>`}
+$('#glasses').innerHTML=h;
+const t=$('#wtxt');t.textContent=p>=100?`${p}% · regolato bene`:p>=70?`${p}% · quasi, mancano ${miss} ml`:`${p}% · poco, mancano ${miss} ml`;
+t.style.color=p>=100?'var(--water)':p>=70?'var(--ink)':'var(--red)';
+const pk=prevOf(cur);let tr='';
+if(pk){const q=get(pk),d=p-pct(q);tr=`vs ${fmtDay(pk)}: acqua ${d>0?'↑ +'+d:d<0?'↓ '+d:'='}${d?'%':''}`;
+const ds=(e.scariche||0)-(q.scariche||0);if(e.scariche||q.scariche)tr+=` · scariche ${ds<0?'↓ bene':ds>0?'↑':'='}`}
+$('#wtrend').textContent=tr;
+const mi=[['drops',(e.scariche||0)+' scariche'],['cig',(e.sigarette||0)+' sigarette'],['plate',(e.pasti||0)+' pasti']];
+if(e.urina)mi.push(['pee','urina '+e.urina]);
+$('#mini').innerHTML=mi.map(x=>`<span>${ic(x[0])}<em></em></span>`).join('');
+$$('#mini em').forEach((el,i)=>{el.textContent=mi[i][1];el.style.fontStyle='normal'});
 for(const k of['scariche','sigarette','pasti'])$('#o-'+k).textContent=e[k]||0;
 for(const k of['feci','urina','febbre'])$('#'+k).value=e[k]||'';
 if(document.activeElement!==$('#note'))$('#note').value=e.note||'';
 $('#day').value=cur;
-const t0=get(today),tp=Math.round(ml(t0)/goal(t0)*100);
-const st=[`${ml(t0)} ml · ${tp}%`,`${t0.scariche||0} scariche`,`${t0.sigarette||0} sigarette`],si=['glass','drops','cig','pee'];
-if(t0.urina)st.push('urina '+t0.urina);
-$('#status').innerHTML=st.map((x,i)=>`<span class="pill"><svg class="ic"><use href="#i-${si[i]}"/></svg><span></span></span>`).join('');
-$$('#status .pill>span').forEach((el,i)=>el.textContent=st[i]);
-const keys=Object.keys(days).sort().reverse();
-const h=$('#hist');h.innerHTML='';
-if(!keys.length){h.innerHTML='<p class="sync">Nessun giorno ancora.</p>';return}
-keys.forEach((k,i)=>{const d=days[k],pc=Math.round(ml(d)/goal(d)*100),nx=keys[i+1];
-const r=document.createElement('div');r.className='row';r.tabIndex=0;
-const a=document.createElement('b');a.textContent=fmtDay(k)+(k===today?' (oggi)':'');
-const mid=document.createElement('div');mid.innerHTML='<div class="mini"><span></span></div><small></small>';
-mid.querySelector('span').style.width=Math.min(100,pc)+'%';
-mid.querySelector('small').textContent=`${ml(d)} ml (${pc}%) · scariche ${d.scariche||0} · sigarette ${d.sigarette||0} · pasti ${d.pasti||0}${d.feci?' · feci '+d.feci:''}${d.urina?' · urina '+d.urina:''}${d.febbre==='si'?' · febbre':''}${d.note?' · '+d.note:''}`;
-const tr=document.createElement('span');tr.className='tr';
-if(nx){const q=days[nx],qp=Math.round(ml(q)/goal(q)*100);tr.textContent=pc>qp?'acqua ↑':pc<qp?'acqua ↓':'acqua ='; tr.classList.add(pc>=qp?'up':'dn')}
-r.append(a,mid,tr);
-const open=()=>{cur=k;render();$('#acqua').scrollIntoView({behavior:'smooth'})};
-r.addEventListener('click',open);r.addEventListener('keydown',ev=>{if(ev.key==='Enter')open()});
-h.append(r)});
-}
+const keys=Object.keys(days).sort().slice(-14),hb=$('#hist');hb.innerHTML='';
+if(!keys.length){hb.textContent='Nessun giorno ancora.';return}
+keys.forEach(k=>{const d=days[k],pc=pct(d),b=document.createElement('button');
+b.className='day'+(k===cur?' sel':'');b.setAttribute('aria-label',`${fmtDay(k)}: ${ml(d)} ml, ${pc}%, ${d.scariche||0} scariche`);
+b.innerHTML='<span class="sc"></span><span class="col"><i></i></span><span class="pc"></span><span class="dl"></span>';
+const bar=b.querySelector('i');bar.style.height=Math.max(3,Math.min(100,pc))+'%';if(pc<70)bar.classList.add('low');
+b.querySelector('.sc').textContent='●'.repeat(Math.min(6,d.scariche||0));
+b.querySelector('.pc').textContent=pc+'%';b.querySelector('.dl').textContent=k.slice(8)+'/'+k.slice(5,7);
+b.addEventListener('click',()=>{cur=k;render()});hb.append(b)});
+hb.scrollLeft=hb.scrollWidth}
 
-/* save */
 const pend=new Set();let timer=null,busy=false;
 function change(k,fn){const e={...get(k)};fn(e);e.agg=Date.now();days[k]=e;saveLocal();render();pend.add(k);clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){if(!db||busy)return;busy=true;
 for(const k of[...pend]){pend.delete(k);try{await db.doc('diario/'+k).set(days[k]);setSync('Salvato nel registro')}catch(err){setSync('Salvato solo su questo dispositivo');pend.add(k);break}}
 busy=false}
-
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.add,v=+b.dataset.v;change(cur,e=>{e[k]=Math.max(0,(e[k]||0)+v)})}));
 $$('select[data-k]').forEach(s=>s.addEventListener('change',()=>change(cur,e=>{e[s.dataset.k]=s.value})));
 let nt=null;$('#note').addEventListener('input',ev=>{const v=ev.target.value;clearTimeout(nt);nt=setTimeout(()=>change(cur,e=>{e.note=v}),500)});
 $('#day').addEventListener('change',ev=>{if(ev.target.value){cur=ev.target.value;render()}});
-
 render();
 
 (async()=>{
-const c=window.claude;if(!c||!c.use){setSync('Registro salvato solo su questo dispositivo');return}
+const c=window.claude;if(!c||!c.use){setSync('Salvato solo su questo dispositivo');return}
 db=await c.use('db');
-if(!db){setSync('Registro salvato solo su questo dispositivo');return}
-const to=setTimeout(()=>setSync('Connessione lenta al registro…'),10000);
-db.collection('diario').onSnapshot(s=>{clearTimeout(to);
-const seen=new Set();
+if(!db){setSync('Salvato solo su questo dispositivo');return}
+const to=setTimeout(()=>setSync('Connessione lenta…'),10000);
+db.collection('diario').onSnapshot(s=>{clearTimeout(to);const seen=new Set();
 for(const d of s.docs){const v=d.data();if(!v||!v.data)continue;seen.add(v.data);const loc=days[v.data];
 if(!loc||(v.agg||0)>=(loc.agg||0))days[v.data]={...blank(v.data),...v};else pend.add(v.data)}
 if(!s.metadata||!s.metadata.fromCache){for(const k of Object.keys(days))if(!seen.has(k)&&days[k].agg)pend.add(k);if(pend.size)flush()}
 saveLocal();render();setSync('Registro sincronizzato')},
-err=>{clearTimeout(to);setSync('Registro salvato solo su questo dispositivo')});
+err=>{clearTimeout(to);setSync('Salvato solo su questo dispositivo')});
 })();
 }
+
 </script>
 </body>
 </html>
