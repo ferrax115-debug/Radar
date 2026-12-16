@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armadietto 83 – simulazione 3D</title>
+<meta name="claude:search" content="Simulazione 3D interattiva di un armadietto da spogliatoio blu e grigio con divisorio sporco/pulito. Si ruota il modello, si apre l'anta, si passa tra quattro iterazioni di riorganizzazione e si guarda l'animazione del cambio vestiti in entrata e in uscita dal turno. Simile a un configuratore 3D di arredo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161b);--ink:light-dark(#15191c,#e9eef2);--mute:light-dark(#555d63,#a3adb4);--card:light-dark(#f4f6f7,#1b232a);--line:light-dark(#c9cfd3,#33404a);--blue:#2f80c8;--acc:#ff7a1a;--accbg:light-dark(#fff3e8,#2e1f12);--accline:light-dark(#ffd2ae,#6b3a14);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--blue);color:#fff;padding:22px 16px 20px}
+header div{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,46px)}
+header p{margin:8px 0 0;color:#e6f1fb;max-width:820px}
+main{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+#wrap{position:relative;border-radius:12px;overflow:hidden;background:#e9e6e0}
+#view{height:min(74vh,720px);min-height:420px;touch-action:none}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#3a4247;font-size:17px;pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:#15191c;color:#fff;padding:6px 10px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;max-width:240px}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.bar button,.row button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,Arial,sans-serif;cursor:pointer}
+.bar button{background:rgba(255,255,255,.92);color:#15191c;border-color:#c9cfd3}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar .dark,.row .dark{background:#15191c;color:#fff;border-color:#15191c}
+.hint{position:absolute;top:10px;left:12px;font-size:13px;color:#3a4247;background:rgba(255,255,255,.8);padding:4px 8px;border-radius:6px}
+aside{display:flex;flex-direction:column;gap:16px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{min-height:60px;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.tabs b{display:block;font:700 20px/1.1 "Barlow Condensed",Arial,sans-serif}
+.tabs span{font-size:12.5px;color:var(--mute)}
+.tabs [aria-pressed=true]{background:#15191c;border-color:#15191c;color:#fff}
+.tabs [aria-pressed=true] span{color:#c9d1d6}
+h2{font-size:28px}
+.meta{margin:4px 0 0;color:var(--mute);font-size:15px}
+ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:flex;gap:10px;padding:9px 12px;background:var(--card);border-radius:8px;font-size:15px}
+li i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--acc)}
+li.old i{background:#8c959a}
+.sim{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row [aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;counter-reset:s}
+ol li{background:none;padding:6px 10px;border-left:3px solid var(--line);border-radius:0;color:var(--mute)}
+ol li.done{color:var(--ink);border-color:#8c959a}
+ol li.now{color:var(--ink);border-color:var(--acc);background:var(--accbg);font-weight:600}
+#note{padding:12px 14px;border-radius:8px;background:var(--accbg);border:1px solid var(--accline);font-size:15px;min-height:50px}
+#note.warn{border-color:var(--warn);color:var(--warn)}
+#count{font-size:14px;color:var(--mute)}
+footer{max-width:1400px;margin:0 auto;padding:8px 16px 32px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Armadietto 83: simulazione 3D del cambio</h1>
+<p>Ricostruito dalle tue foto (misure stimate 40 × 50 × 180 cm). Trascina per ruotare, rotella o pizzico per lo zoom, tocca un oggetto per sapere cos'è. Scegli un'iterazione e fai partire la simulazione dell'entrata o dell'uscita dal turno.</p>
+</div></header>
+<main>
+<section id="wrap" aria-label="Vista 3D dell'armadietto">
+<div id="view"></div>
+<div id="load">Caricamento del motore 3D…</div>
+<div class="hint">Trascina: ruota · Rotella: zoom · Tocca: info</div>
+<div id="tip" role="status"></div>
+<div class="bar">
+<button id="cFront">Di fronte</button>
+<button id="cThree">Tre quarti</button>
+<button id="cIn">Dentro</button>
+<button id="cTop">Dall'alto</button>
+<button id="door" class="dark">Chiudi anta</button>
+</div>
+</section>
+<aside>
+<div class="tabs" id="tabs"></div>
+<div>
+<h2 id="vt"></h2>
+<p class="meta" id="vm"></p>
+<ul id="vl"></ul>
+</div>
+<div class="sim">
+<h2>Simulazione</h2>
+<div class="row" id="modes">
+<button data-m="rest" aria-pressed="true">A riposo</button>
+<button data-m="in" aria-pressed="false">Entrata turno</button>
+<button data-m="out" aria-pressed="false">Uscita turno</button>
+</div>
+<div class="row">
+<button id="prev" aria-label="Passo precedente">◀</button>
+<button id="play" class="dark">▶ Avvia</button>
+<button id="next" aria-label="Passo successivo">▶|</button>
+</div>
+<ol id="steps"></ol>
+<div id="note" aria-live="polite">Scegli “Entrata turno” o “Uscita turno” e premi Avvia.</div>
+<div id="count"></div>
+</div>
+</aside>
+</main>
+<footer>Misure, posizioni e prezzi sono stime dalle foto. Le novità di ogni iterazione sono in arancione; ogni iterazione tiene quelle precedenti. Gli accessori magnetici non richiedono fori.</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const VAR = [
+  {name:'Oggi', sub:'Com’è adesso', title:'Oggi: la base c’è, il contenuto no', meta:'Diagnosi dalle foto', old:true, items:[
+    'Ripiano unico: telefono, accendini, monete, forbici e cuffie stanno sia sopra “Street” sia sopra “Da lavoro”.',
+    'Chiavi lasciate nella serratura, fuori.',
+    'Scarpe direttamente sul fondo forato: sporco e odore restano nel vano.',
+    'Il divisorio fino al ripiano fa già da separazione sporco/pulito: è la base giusta.']},
+  {name:'Riordino', sub:'Costo zero', title:'Iterazione 1: riordino a costo zero', meta:'Circa 10 minuti, con scatole o vaschette che hai già', items:[
+    'Vaschetta personale a sinistra, vaschetta kit lavoro a destra.',
+    'Gancio per le chiavi dentro l’anta: mai più nella serratura.',
+    'Ripiano svuotato: via doppioni e minuteria.']},
+  {name:'Magneti', sub:'~25–40 € (stima)', title:'Iterazione 2: accessori magnetici', meta:'Nessun foro: si attaccano alla lamiera e si tolgono', items:[
+    'Barra magnetica sull’anta per la cintura.',
+    'Vaschetta magnetica per accendino, monete, tappi auricolari.',
+    'Vassoio lavabile sotto le scarpe.']},
+  {name:'Flusso', sub:'Sporco / pulito', title:'Iterazione 3: flusso sporco/pulito', meta:'Una regola fissa più tre accessori', items:[
+    'Regola: a sinistra solo pulito e personale, a destra solo lavoro.',
+    'Sacca a rete per la divisa da lavare.',
+    'Pochette “uscita” con telefono, portafoglio e chiavi.',
+    'Specchio magnetico e checklist sull’anta, assorbiumidità a sinistra.']}
+];
+let v = 0, mode = 'rest', cur = 0, playing = false, busy = false, doorOpen = true;
+
+function panel(){
+  $('#tabs').innerHTML = VAR.map((d,i)=>`<button data-v="${i}" aria-pressed="${i===v}"><b>${d.name}</b><span>${d.sub}</span></button>`).join('');
+  const d = VAR[v];
+  $('#vt').textContent = d.title; $('#vm').textContent = d.meta;
+  $('#vl').innerHTML = d.items.map(t=>`<li class="${d.old?'old':''}"><i></i><span></span></li>`).join('');
+  [...$('#vl').querySelectorAll('span')].forEach((s,i)=>s.textContent=d.items[i]);
+}
+panel();
+
+if (!window.THREE || !THREE.OrbitControls) {
+  $('#load').textContent = 'Il motore 3D non si è caricato: ricarica la pagina.';
+} else {
+  start();
+}
+
+function start(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const view = $('#view');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true}); }
+catch(e){ $('#load').textContent = 'Questo browser non supporta WebGL, necessario per la vista 3D.'; return; }
+$('#load').remove();
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9e6e0');
+const cam = new THREE.PerspectiveCamera(38,1,1,3000);
+cam.position.set(-150,170,330);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.target.set(0,92,45); ctl.enableDamping = true; ctl.minDistance = 50; ctl.maxDistance = 700; ctl.maxPolarAngle = Math.PI*0.495;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb3ada0,0.8));
+const sun = new THREE.DirectionalLight(0xffffff,0.75);
+sun.position.set(140,320,240); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-220,right:220,top:260,bottom:-120,far:900}); sun.shadow.bias = -0.0006;
+scene.add(sun);
+const fill = new THREE.PointLight(0xffffff,0.45,260); fill.position.set(0,140,80); scene.add(fill);
+
+const cache = {};
+function mat(c,o={}){ const k=c+JSON.stringify(o); if(o.own) return new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:0,...o,own:undefined}); return cache[k]||(cache[k]=new THREE.MeshStandardMaterial({color:c,roughness:o.roughness??.7,metalness:o.metalness??0,transparent:!!o.opacity,opacity:o.opacity??1})); }
+function bx(p,x0,y0,z0,x1,y1,z1,c,o={}){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0), Array.isArray(c)?c:(c.isMaterial?c:mat(c,o)));
+  m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); m.castShadow = o.cast!==false; m.receiveShadow = true;
+  if(o.label) m.userData.label = o.label; p.add(m); return m;
+}
+function tex(w,h,draw){ const c=document.createElement('canvas'); c.width=w;c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
+
+// stanza
+const tile = tex(256,256,(g,w,h)=>{g.fillStyle='#ece9e2';g.fillRect(0,0,w,h);g.fillStyle='#d6d1c7';g.fillRect(0,0,w,3);g.fillRect(0,0,3,h);g.fillRect(0,127,w,3);for(let i=0;i<300;i++){g.fillStyle=`rgba(150,140,130,${Math.random()*.12})`;g.fillRect(Math.random()*w,Math.random()*h,3,2);}});
+tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(10,10);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshStandardMaterial({map:tile,roughness:.85}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(600,320), mat('#f3f2ee'));
+wall.position.set(0,160,-27); wall.receiveShadow = true; scene.add(wall);
+const bench = new THREE.Group(); scene.add(bench);
+bx(bench,-58,40,114,58,45,148,'#b98a5a',{label:'Panca: quello che indossi o porti con te'});
+[[-52,118],[52,118],[-52,144],[52,144]].forEach(([x,z])=>bx(bench,x-1.5,0,z-1.5,x+1.5,40,z+1.5,'#5d6469'));
+
+// armadietto
+const BLUE='#3a8fd4', BIN='#2d6eab', GALV='#b9c1c7', GREY='#8c959a', ACC='#ff7a1a';
+const galv = mat(GALV,{metalness:.55,roughness:.35});
+function doorTex(num, inside){
+  return tex(200,825,(g,w,h)=>{
+    g.fillStyle = inside?'#9aa3a8':'#8c959a'; g.fillRect(0,0,w,h);
+    g.strokeStyle='#6c7479'; g.lineWidth=4; g.strokeRect(2,2,w-4,h-4);
+    const vents=(y,n)=>{for(let i=0;i<6;i++){for(let k=0;k<n;k++){g.fillStyle='#30363a';g.fillRect(18+i*28,y+k*5,20,2.5);}}};
+    vents(16,5); vents(h-36,4);
+    if(!inside){
+      g.fillStyle='#f3f3f0'; g.fillRect(62,62,76,32); g.fillStyle='#222'; g.font='600 24px Barlow, Arial'; g.textAlign='center'; g.fillText(num,100,87);
+      g.fillStyle='#cfd5d9'; g.fillRect(12,400,16,30);
+    } else {
+      ['#e9c9ab','#d9b59a','#e5c3a6','#d0ab8e'].forEach((c,i)=>{g.fillStyle='#222';g.fillRect(150,95+i*36,30,32);g.fillStyle=c;g.fillRect(156,100+i*36,18,22);});
+      g.fillStyle='#fafaf8'; g.fillRect(112,165,36,46); g.fillStyle='#2b2b30'; g.fillRect(116,169,28,30);
+      g.fillStyle='#e1b72b'; g.beginPath(); g.arc(165,88,8,0,7); g.fill();
+      g.fillStyle='#cfd5d9'; g.fillRect(w-28,400,16,30);
+    }
+  });
+}
+function buildLocker(num, full){
+  const g = new THREE.Group();
+  bx(g,1,0,3,39,10,47,GREY,{label:'Zoccolo'});
+  const lab = full?'Armadietto '+num:'Armadietto '+num+' (accanto al tuo)';
+  bx(g,0,10,0,40,180,0.6,BIN,{label:lab});
+  bx(g,0,10,0,0.6,180,50,BLUE,{label:lab});
+  bx(g,39.4,10,0,40,180,50,BLUE,{label:lab});
+  bx(g,0,179.4,0,40,180,50,BLUE,{label:lab});
+  bx(g,0.6,10,0.6,39.4,10.6,50,'#5aa3dc',{label:'Fondo forato'});
+  bx(g,0,176,49.4,40,180,50,BLUE); bx(g,0,10,49.4,2,180,50,BLUE); bx(g,38,10,49.4,40,180,50,BLUE); bx(g,0,10,49.4,40,12,50,BLUE);
+  const pivot = new THREE.Group(); pivot.position.set(40,0,50.6); g.add(pivot);
+  const side = mat('#7d868b');
+  const dm = [side,side,side,side,new THREE.MeshStandardMaterial({map:doorTex(num,false),roughness:.55}),new THREE.MeshStandardMaterial({map:doorTex(num,true),roughness:.55})];
+  const door = bx(pivot,-40,12,0,0,177,1,dm,{label:'Anta '+num});
+  const lock = new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1,16), mat('#d9dee1',{metalness:.7,roughness:.3}));
+  lock.rotation.x = Math.PI/2; lock.position.set(-36,94,1.3); pivot.add(lock);
+  return {g,pivot};
+}
+const L82 = buildLocker('82',false); L82.g.position.set(-60,0,-25); scene.add(L82.g);
+const L = buildLocker('83',true); L.g.position.set(-20,0,-25); scene.add(L.g);
+const G = L.g, P = L.pivot;
+bx(G,0.6,146,1,39.4,148,49.4,galv,{label:'Ripiano zincato'});
+bx(G,19.8,10.6,6,20.2,146,49,galv,{label:'Divisorio: sinistra pulito, destra lavoro'});
+[[2,19.5],[20.5,38]].forEach(([a,b],i)=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,b-a,12),galv);r.rotation.z=Math.PI/2;r.position.set((a+b)/2,141,25);r.castShadow=true;r.userData.label=i?'Barra lato lavoro':'Barra lato street';G.add(r);});
+const labelTex = t => tex(512,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#222';g.font='600 30px Barlow, Arial';g.textAlign='center';g.fillText(t,w/2,43);});
+[['ABBIGLIAMENTO STREET',2],['ABBIGLIAMENTO DA LAVORO',21.5]].forEach(([t,x])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(16,2),new THREE.MeshBasicMaterial({map:labelTex(t)}));m.position.set(x+8,147,49.45);m.userData.label='Etichetta: '+t.toLowerCase();G.add(m);});
+
+// accessori per iterazione
+const acc = [];
+function A(obj,min,max=3){ obj.userData.min=min; obj.userData.max=max; acc.push(obj); return obj; }
+function grp(p){ const g=new THREE.Group(); p.add(g); return g; }
+function tray(p,x0,z0,x1,z1,y0,h,c,label){ const g=grp(p); const o={label}; bx(g,x0,y0,z0,x1,y0+.5,z1,c,o); bx(g,x0,y0,z0,x0+.4,y0+h,z1,c,o); bx(g,x1-.4,y0,z0,x1,y0+h,z1,c,o); bx(g,x0,y0,z0,x1,y0+h,z0+.4,c,o); bx(g,x0,y0,z1-.4,x1,y0+h,z1,c,o); return g; }
+// oggi: disordine sul ripiano
+const mess = A(grp(G),0,0);
+bx(mess,6,148,30,22,150.5,46,'#232323',{label:'Custodia'});
+bx(mess,17,148,20,30,151.5,30,'#1b1b1b',{label:'Scatola'});
+bx(mess,23,148,41,31,149.6,43,'#e94d9a',{label:'Accendino'});
+bx(mess,8,148,44,14,149.6,46,'#e7c41b',{label:'Accendino'});
+bx(mess,26,148,10,37,150,18,'#2b3a66',{label:'Cinghia'});
+bx(mess,2.5,148,45,6,149.2,48.5,'#cbcdd2',{label:'Monete'});
+// 1: vaschette + gancio chiavi
+A(tray(G,2,8,19,46,148,5,'#ffb070','Vaschetta personale'),1);
+A(tray(G,21,8,38,46,148,5,ACC,'Vaschetta kit lavoro'),1);
+const hook = A(grp(P),1); bx(hook,-33.5,139,-1.6,-30.5,142,0,ACC,{label:'Gancio chiavi interno'});
+// cintura: oggi su gancetto, dalla 2 sulla barra magnetica
+const belt0 = A(grp(P),0,1); bx(belt0,-26,133,-1,-21,135,0,'#e8e6df',{label:'Gancetto'}); bx(belt0,-25,75,-0.8,-22,133,-0.2,'#232325',{label:'Cintura'});
+const mag = A(grp(P),2);
+bx(mag,-37,119,-1.4,-3,121.5,0,ACC,{label:'Barra magnetica'});
+bx(mag,-12,62,-1,-9,119,-0.3,'#232325',{label:'Cintura'});
+bx(mag,-33,95,-4,-21,105,0,'#ffc497',{label:'Vaschetta magnetica: accendino, monete, tappi'});
+A(grp(G),2); bx(acc[acc.length-1],21,10.6,10,39,11.8,48,ACC,{label:'Vassoio scarpe lavabile'});
+// 3: sacca, pochette, specchio, checklist, assorbiumidità
+const v3 = A(grp(G),3);
+bx(v3,30,94,35,37.5,128,46,mat(ACC,{opacity:.55}),{label:'Sacca a rete: divisa da lavare'});
+bx(v3,4.5,116,36,12.5,130,41,'#ff9440',{label:'Pochette uscita'});
+bx(v3,3,10.6,37,10,16,46,'#ffd4ad',{label:'Assorbiumidità'});
+const v3d = A(grp(P),3);
+bx(v3d,-24.6,137.4,-0.5,-5.4,168.6,0,ACC,{label:'Specchio magnetico'});
+bx(v3d,-24,138,-0.9,-6,168,-0.5,mat('#d7e6ee',{metalness:.4,roughness:.08}),{label:'Specchio magnetico'});
+const ck = tex(200,300,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=ACC;g.fillRect(0,0,w,18);g.fillStyle='#222';g.font='600 22px Barlow, Arial';['Prima di uscire','☐ telefono','☐ portafoglio','☐ chiavi','☐ divisa in sacca?'].forEach((t,i)=>g.fillText(t,14,55+i*48));});
+const ckm = mat('#ffffff');
+bx(v3d,-35,50,-0.6,-17,78,0,[ckm,ckm,ckm,ckm,ckm,new THREE.MeshStandardMaterial({map:ck})],{label:'Checklist di uscita'});
+
+// oggetti che si spostano
+function itemGroup(label){ const g=new THREE.Group(); g.userData.label=label; return g; }
+function ib(g,x0,y0,z0,x1,y1,z1,c){ return bx(g,x0,y0,z0,x1,y1,z1,mat(c,{own:true})); }
+const items = {};
+items.jacket = itemGroup('Giacca street (abiti civili)');
+ib(items.jacket,-7,-38,-9,7,38,9,'#2a2b2f'); ib(items.jacket,-6,30,-9.3,6,36,-8.9,'#3a3b40');
+items.uniform = itemGroup('Divisa da lavoro');
+ib(items.uniform,-7,-33,-8,7,33,8,'#2b3c5b'); ib(items.uniform,-7.2,-12,-8.2,7.2,-9.5,8.2,'#d7dde2'); ib(items.uniform,-7.2,4,-8.2,7.2,6.5,8.2,'#d7dde2');
+items.shoes = itemGroup('Scarpe antinfortunistiche');
+[-4,4].forEach(x=>{ib(items.shoes,x-3.6,-5,-14,x+3.6,-2,14,'#2a2c2e');ib(items.shoes,x-3.3,-2,-14,x+3.3,4,8,'#4b4f53');ib(items.shoes,x-3.4,3,-14,x+3.4,5,-4,'#6cbf3a');});
+items.kit = itemGroup('Kit lavoro: cuffie, guanti, forbici');
+ib(items.kit,-6,-3,-7,4,3,7,'#5aa0d8'); ib(items.kit,4.5,-3,-6,7.5,-2,2,'#d6322f'); ib(items.kit,-6,-3,7.5,2,-1,12,'#1d1d1d');
+items.personal = itemGroup('Telefono e portafoglio');
+ib(items.personal,-8,-1,-7,-1,0,7.5,'#111316'); ib(items.personal,1,-1,-5.5,10,1,5.5,'#6b4a2f');
+items.keys = itemGroup('Chiavi');
+ib(items.keys,-1.5,1,-0.3,1.5,2.4,0.3,'#d9dee1'); ib(items.keys,-1.2,-4,-0.2,-0.4,1,0.2,'#c3c9cd'); ib(items.keys,0,-5,-0.2,0.8,1,0.2,'#c3c9cd'); ib(items.keys,-1.3,-9.5,-0.6,1.3,-5,0.6,'#1d1f21');
+Object.values(items).forEach(o=>scene.add(o));
+
+const S1=[1,1,1], FOLD=[1,.22,1];
+const LOC = {
+  lockOut:{p:P,pos:[-36,88,3.2]}, hook:{p:P,pos:[-32,134,-2.5]},
+  rodL:{p:G,pos:[11,102,25]}, rodR:{p:G,pos:[29,107,25]},
+  shoes0:{p:G,pos:[30,15.6,29]}, shoes2:{p:G,pos:[30,16.8,29]},
+  shelfP:{p:G,pos:[29,149,40]}, trayL:{p:G,pos:[10.5,149.6,27]}, pouch:{p:G,pos:[8.5,127.5,38.5]},
+  shelfK:{p:G,pos:[10,151,24]}, trayR:{p:G,pos:[29.5,151.5,27]},
+  bag:{p:G,pos:[33.7,110,40.5],s:[.45,.4,.45]},
+  bJacket:{p:scene,pos:[-38,53.4,130],s:FOLD}, bUniform:{p:scene,pos:[-16,52.3,130],s:FOLD},
+  bShoes:{p:scene,pos:[8,50,130]}, bKit:{p:scene,pos:[30,48,126]}, bPersonal:{p:scene,pos:[46,46,136]}, bKeys:{p:scene,pos:[46,47,122]}
+};
+function where(item, abs){
+  if(abs==='bench') return {keys:'bKeys',personal:'bPersonal',jacket:'bJacket',uniform:'bUniform',shoes:'bShoes',kit:'bKit'}[item];
+  if(abs==='dirty') return v===3?'bag':'rodR';
+  return {keys:v?'hook':'lockOut', personal:['shelfP','trayL','trayL','pouch'][v], jacket:'rodL', uniform:'rodR', shoes:v>=2?'shoes2':'shoes0', kit:v?'trayR':'shelfK'}[item];
+}
+function place(item, key){
+  const o=items[item], l=LOC[key]; l.p.add(o); o.position.set(...l.pos); o.quaternion.identity(); o.scale.set(...(l.s||S1));
+}
+
+// animazioni
+const tweens = [];
+const ease = t => t<.5?2*t*t:1-(-2*t+2)**2/2;
+function tween(dur, fn){ return new Promise(res=>{ if(reduce||dur<=0){fn(1);res();return;} tweens.push({t0:performance.now(),dur,fn,res}); }); }
+function glow(o,on){ o.traverse(m=>{ if(m.material&&m.material.emissive){ m.material.emissive.set(on?'#ff7a1a':'#000000'); m.material.emissiveIntensity=on?.45:0; } }); }
+async function move(item, key, dur=900){
+  const o=items[item], l=LOC[key];
+  scene.updateMatrixWorld(true);
+  scene.attach(o);
+  const p0=o.position.clone(), q0=o.quaternion.clone(), s0=o.scale.clone();
+  const p1=l.p.localToWorld(new THREE.Vector3(...l.pos)), q1=l.p.getWorldQuaternion(new THREE.Quaternion()), s1=new THREE.Vector3(...(l.s||S1));
+  const lift = Math.max(20, Math.abs(p1.y-p0.y)*0.3);
+  glow(o,true);
+  await tween(dur,t=>{ const e=ease(t); o.position.lerpVectors(p0,p1,e); o.position.y += Math.sin(Math.PI*e)*lift; o.quaternion.slerpQuaternions(q0,q1,e); o.scale.lerpVectors(s0,s1,e); });
+  glow(o,false);
+  place(item,key);
+}
+function setDoor(open, dur=700){
+  const a0=P.rotation.y, a1=open?THREE.MathUtils.degToRad(118):0; doorOpen=open;
+  $('#door').textContent = open?'Chiudi anta':'Apri anta';
+  return tween(a0===a1?0:dur,t=>{P.rotation.y=a0+(a1-a0)*ease(t);});
+}
+let camTw = null;
+function camTo(pos,tg){
+  const p0=cam.position.clone(), t0=ctl.target.clone(), p1=new THREE.Vector3(...pos), t1=new THREE.Vector3(...tg);
+  tween(800,t=>{const e=ease(t);cam.position.lerpVectors(p0,p1,e);ctl.target.lerpVectors(t0,t1,e);});
+}
+
+// percorsi
+const K = (a,b) => [a,b];
+const ROUT = {
+  in:{ start:{keys:'bench',personal:'bench',jacket:'bench',uniform:'home',shoes:'home',kit:'home'}, door:false, steps:[
+    {t:'Apri l’anta', door:true, mv:()=>[K('keys','home')], n:()=>v?'Le chiavi vanno sul gancio dentro l’anta: non restano fuori.':'Le chiavi restano infilate nella serratura, fuori: chiunque passi può aprire.', w:()=>v===0},
+    {t:'Telefono e portafoglio al loro posto', mv:()=>[K('personal','home')], n:()=>['Finiscono sul ripiano lato lavoro, tra accendini, forbici e cuffie.','Nella vaschetta personale a sinistra, separati dal kit.','Nella vaschetta personale a sinistra, separati dal kit.','Nella pochette “uscita”: a fine turno prendi una cosa sola.'][v], w:()=>v===0},
+    {t:'Giacca street sulla gruccia sinistra', mv:()=>[K('jacket','home')], n:()=>'Lato sinistro = pulito: gli abiti civili non toccano niente di lavoro.'},
+    {t:'Indossi la divisa', mv:()=>[K('uniform','bench')], n:()=>'Presa dalla gruccia destra.'},
+    {t:'Indossi le scarpe antinfortunistiche', mv:()=>[K('shoes','bench')], n:()=>v>=2?'Prese dal vassoio: il fondo resta pulito.':'Prese dal fondo forato: lo sporco resta nel vano.', w:()=>v<2},
+    {t:'Prendi il kit di lavoro', mv:()=>[K('kit','bench')], n:()=>v?'Tutto nella vaschetta destra: una presa sola.':'Da cercare sul ripiano, in mezzo alle cose personali.', w:()=>v===0},
+    {t:'Chiudi l’anta', door:false, mv:()=>v?[K('keys','bench')]:[], n:()=>v?'Le chiavi tornano in tasca con te.':'Le chiavi restano nella serratura per tutto il turno.', w:()=>v===0}
+  ]},
+  out:{ start:null, door:false, steps:[
+    {t:'Apri l’anta', door:true, mv:()=>[K('keys','home')], n:()=>v?'Chiavi sul gancio interno mentre ti cambi.':'Le chiavi erano rimaste nella serratura tutto il turno.', w:()=>v===0},
+    {t:'Riponi il kit di lavoro', mv:()=>[K('kit','home')], n:()=>v?'Nella vaschetta destra: domani lo ritrovi lì.':'Di nuovo sul ripiano misto.', w:()=>v===0},
+    {t:'Togli la divisa', mv:()=>[K('uniform','dirty')], n:()=>v===3?'È da lavare? Nella sacca a rete: il venerdì la porti via.':'Sulla gruccia destra, anche se sporca.'},
+    {t:'Togli le scarpe', mv:()=>[K('shoes','home')], n:()=>v>=2?'Sul vassoio lavabile.':'Sul fondo forato.', w:()=>v<2},
+    {t:'Indossi la giacca street', mv:()=>[K('jacket','bench')], n:()=>'Presa dal lato pulito.'},
+    {t:'Prendi le tue cose', mv:()=>[K('personal','bench')], n:()=>['Da ripescare tra gli oggetti di lavoro.','Dalla vaschetta personale.','Dalla vaschetta personale.','Una pochette sola, controllata con la checklist.'][v], w:()=>v===0},
+    {t:'Chiudi ed esci in abiti civili', door:false, mv:()=>[K('keys','bench')], n:()=>'Come chiede il cartello sulla porta dello spogliatoio.'}
+  ]}
+};
+const afterIn = () => ({keys:v?'bench':'home',personal:'home',jacket:'home',uniform:'bench',shoes:'bench',kit:'bench'});
+function stateAt(m,i){
+  const st = m==='in'?{...ROUT.in.start}:afterIn(); let door=false;
+  const keyOf = {}; Object.keys(st).forEach(k=>keyOf[k]=where(k,st[k]));
+  ROUT[m].steps.slice(0,i).forEach(s=>{ if(s.door!==undefined) door=s.door; s.mv().forEach(([it,ab])=>keyOf[it]=where(it,ab)); });
+  return {keyOf,door};
+}
+function applyState(keyOf, door){ Object.keys(keyOf).forEach(k=>place(k,keyOf[k])); P.rotation.y = door?THREE.MathUtils.degToRad(118):0; doorOpen=door; $('#door').textContent=door?'Chiudi anta':'Apri anta'; }
+function rest(){ const k={}; Object.keys(items).forEach(i=>k[i]=where(i,'home')); applyState(k,true); }
+
+function showVariant(){ acc.forEach(o=>o.visible = v>=o.userData.min && v<=o.userData.max); }
+function stepsUI(){
+  const ol=$('#steps');
+  if(mode==='rest'){ ol.innerHTML=''; $('#count').textContent=''; return; }
+  const st=ROUT[mode].steps;
+  ol.innerHTML = st.map((s,i)=>`<li class="${i<cur?'done':i===cur&&busy?'now':''}"></li>`).join('');
+  [...ol.children].forEach((li,i)=>li.textContent=st[i].t);
+  $('#count').textContent = `Passo ${Math.min(cur,st.length)} di ${st.length}`;
+}
+function note(t,w){ const n=$('#note'); n.textContent=t; n.className=w?'warn':''; }
+function setMode(m){
+  playing=false; mode=m; cur=0;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  if(m==='rest'){ rest(); note('Armadietto a riposo, anta aperta. Scegli “Entrata turno” o “Uscita turno” e premi Avvia.'); }
+  else { const s=stateAt(m,0); applyState(s.keyOf,s.door); note(m==='in'?'Arrivi in abiti civili, con telefono, portafoglio e chiavi in mano (sulla panca).':'Fine turno: sei in divisa, con il kit addosso.'); }
+  playUI(); stepsUI();
+}
+async function stepFwd(){
+  if(mode==='rest'||busy) return false;
+  const st=ROUT[mode].steps; if(cur>=st.length) return false;
+  busy=true; const s=st[cur]; stepsUI();
+  note(s.n(), s.w&&s.w());
+  if(s.door===true && !doorOpen) await setDoor(true);
+  for(const [it,ab] of s.mv()){ const k=where(it,ab); await move(it,k); }
+  if(s.door===false && doorOpen) await setDoor(false);
+  cur++; busy=false; stepsUI(); return true;
+}
+function stepBack(){ if(mode==='rest'||busy||cur===0) return; playing=false; cur--; const s=stateAt(mode,cur); applyState(s.keyOf,s.door); note(cur?ROUT[mode].steps[cur-1].n():'Torna all’inizio.'); playUI(); stepsUI(); }
+async function play(){
+  if(mode==='rest') setMode('in');
+  if(cur>=ROUT[mode].steps.length) setMode(mode);
+  playing=true; playUI();
+  while(playing){ const ok=await stepFwd(); if(!ok) break; await new Promise(r=>setTimeout(r,reduce?150:600)); }
+  playing=false; playUI();
+  if(cur>=ROUT[mode].steps.length){ const st=ROUT[mode].steps, warn=st.filter(s=>s.w&&s.w()).length; note(warn?`Fine. In questa iterazione ${warn} passi su ${st.length} hanno un problema (in rosso nelle note). Prova un’iterazione successiva.`:`Fine: ${st.length} passi, ogni oggetto ha un posto solo.`, warn>0); }
+}
+function playUI(){ $('#play').textContent = playing?'❚❚ Pausa':'▶ Avvia'; }
+
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||busy) return; v=+b.dataset.v; panel(); showVariant(); setMode(mode); });
+$('#modes').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||busy) return; setMode(b.dataset.m); });
+$('#play').addEventListener('click',()=>{ if(playing){playing=false;playUI();} else if(!busy) play(); });
+$('#next').addEventListener('click',()=>{ if(mode==='rest') setMode('in'); playing=false; playUI(); stepFwd(); });
+$('#prev').addEventListener('click',stepBack);
+$('#door').addEventListener('click',()=>{ if(!busy) setDoor(!doorOpen); });
+$('#cFront').addEventListener('click',()=>camTo([0,120,300],[0,95,30]));
+$('#cThree').addEventListener('click',()=>camTo([-150,170,330],[0,92,45]));
+$('#cIn').addEventListener('click',()=>camTo([-45,135,120],[0,110,0]));
+$('#cTop').addEventListener('click',()=>camTo([60,420,200],[0,60,40]));
+
+// tocca un oggetto
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down=null, tipT=0;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);
+  const hit = ray.intersectObjects(scene.children,true).find(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}return true;});
+  let o=hit&&hit.object, label=null; while(o&&!label){label=o.userData.label;o=o.parent;}
+  const tip=$('#tip'); if(!label){tip.style.opacity=0;return;}
+  tip.textContent=label; tip.style.left=Math.min(e.clientX-r.left+12,r.width-250)+'px'; tip.style.top=(e.clientY-r.top+12)+'px'; tip.style.opacity=1;
+  clearTimeout(tipT); tipT=setTimeout(()=>tip.style.opacity=0,2600);
+});
+
+const ro = new ResizeObserver(()=>{ const w=view.clientWidth,h=view.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); });
+ro.observe(view);
+function loop(now){
+  for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const t=Math.min(1,(now-tw.t0)/tw.dur); tw.fn(t); if(t>=1){tweens.splice(i,1);tw.res();} }
+  ctl.update(); renderer.render(scene,cam); requestAnimationFrame(loop);
+}
+showVariant(); setMode('rest'); requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
