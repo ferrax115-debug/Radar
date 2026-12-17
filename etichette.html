@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stampa etichette Amazon</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4ec,#1c1512);--card:light-dark(#fff,#2a211d);--ink:light-dark(#1a1817,#f5ede8);--mut:light-dark(#6b625d,#b9aea8);--acc:#ff9900;--dk:#232f3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif}
+header{background:var(--dk);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;color:#d7dde4}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+section{background:var(--card);border-radius:14px;padding:16px}
+h2{margin:0 0 10px;font-size:18px}
+label.drop{display:grid;place-items:center;min-height:130px;border:2px dashed var(--acc);border-radius:12px;text-align:center;padding:14px;cursor:pointer;font-weight:600}
+label.drop input{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.row label{flex:1 1 140px;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid light-dark(#e3d8d0,#4a3d36);border-radius:10px;cursor:pointer}
+button{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:12px;padding:0 18px;cursor:pointer}
+#print{background:var(--acc);color:#111;width:100%;font-size:18px}
+#print:disabled{opacity:.4;cursor:default}
+.sec{background:transparent;color:var(--ink);border:1px solid light-dark(#e3d8d0,#4a3d36)}
+button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#prev{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:200px;align-items:center;background:light-dark(#efe7e1,#15100e);border-radius:12px;padding:12px}
+#prev img{max-width:100%;max-height:70vh;background:#fff;box-shadow:0 2px 10px #0003}
+#prev .empty{color:var(--mut)}
+ol{padding-left:20px;margin:0}li{margin-bottom:6px}
+small{color:var(--mut)}
+#out{display:none}
+@media print{
+  body{background:#fff}
+  header,main{display:none!important}
+  #out{display:block}
+  #out img{display:block;page-break-after:always;break-after:page;margin:0 auto}
+  #out img:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+<style id="pagecss"></style>
+</head>
+<body>
+<header>
+  <h1>Stampa etichette Amazon</h1>
+  <p>Carica il PDF dell'etichetta, scegli il formato, premi Stampa e scegli la stampante WiFi del negozio.</p>
+</header>
+<main>
+  <div style="display:grid;gap:16px;align-content:start">
+    <section>
+      <h2>1 · Etichetta</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="application/pdf,image/*" multiple>
+        <span id="dropTxt">Tocca qui per scegliere il PDF<br><small>o trascinalo qui (PDF, PNG, JPG)</small></span>
+      </label>
+    </section>
+    <section>
+      <h2>2 · Formato</h2>
+      <div class="row">
+        <label><input type="radio" name="fmt" value="10x15" checked> Etichetta 10×15</label>
+        <label><input type="radio" name="fmt" value="a4"> Foglio A4</label>
+        <label><input type="radio" name="fmt" value="a4half"> Metà A4</label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="trim" checked> Taglia bordi bianchi</label>
+        <label><input type="checkbox" id="rot"> Ruota 90°</label>
+      </div>
+      <button id="print" disabled>Stampa</button>
+      <small id="info"></small>
+    </section>
+  </div>
+  <div style="display:grid;gap:16px;align-content:start">
+    <section>
+      <h2>Anteprima</h2>
+      <div id="prev"><span class="empty">Nessuna etichetta caricata</span></div>
+    </section>
+    <section>
+      <h2>Trovare la stampante WiFi</h2>
+      <ol>
+        <li>Telefono o PC devono essere sulla <b>stessa rete WiFi</b> della stampante del negozio.</li>
+        <li>Premi <b>Stampa</b>: nella finestra di stampa tocca <b>Stampante → Tutte le stampanti</b>. Quelle WiFi compaiono da sole.</li>
+        <li><b>iPhone/iPad</b>: funziona subito se la stampante supporta AirPrint.</li>
+        <li><b>Android</b>: se non compare, installa <b>Mopria Print Service</b> o l'app della marca (HP Smart, Epson iPrint, Canon PRINT, Brother iPrint).</li>
+        <li>Imposta <b>Margini: nessuno</b> e <b>Scala: 100%</b> (o "Adatta").</li>
+        <li>Ancora niente? Stampa dalla stampante il <b>foglio di configurazione rete</b>: vedrai il suo indirizzo IP e potrai aggiungerla a mano.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<div id="out"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SIZES={"10x15":[100,150],"a4":[210,297],"a4half":[210,148.5]};
+let pages=[]; // canvases
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+async function loadFile(f){
+  const out=[];
+  if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+    if(!window.pdfjsLib) throw new Error("Lettore PDF non caricato: controlla la connessione.");
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+    for(let i=1;i<=pdf.numPages;i++){
+      const p=await pdf.getPage(i),vp=p.getViewport({scale:3});
+      const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+      await p.render({canvasContext:x,viewport:vp}).promise;out.push(c);
+    }
+  }else{
+    const img=await createImageBitmap(f),c=document.createElement("canvas");
+    c.width=img.width;c.height=img.height;const x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);out.push(c);
+  }
+  return out;
+}
+
+function trim(c){
+  const x=c.getContext("2d"),{width:w,height:h}=c,d=x.getImageData(0,0,w,h).data;
+  let t=h,l=w,b=-1,r=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=(y*w+i)*4;if(d[k]<235||d[k+1]<235||d[k+2]<235){if(y<t)t=y;if(y>b)b=y;if(i<l)l=i;if(i>r)r=i}}
+  if(b<0)return c;
+  const pad=12,n=document.createElement("canvas");
+  l=Math.max(0,l-pad);t=Math.max(0,t-pad);r=Math.min(w-1,r+pad);b=Math.min(h-1,b+pad);
+  n.width=r-l+1;n.height=b-t+1;n.getContext("2d").drawImage(c,l,t,n.width,n.height,0,0,n.width,n.height);return n;
+}
+function rotate(c){
+  const n=document.createElement("canvas");n.width=c.height;n.height=c.width;
+  const x=n.getContext("2d");x.translate(n.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);return n;
+}
+
+function render(){
+  const fmt=document.querySelector("[name=fmt]:checked").value,[W,H]=SIZES[fmt];
+  $("pagecss").textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#out img{max-width:${W-4}mm;max-height:${H-4}mm;margin-top:2mm}}`;
+  const urls=pages.map(c=>{
+    let k=$("trim").checked?trim(c):c;
+    // auto-ruota se l'orientamento non corrisponde al foglio
+    const landscapeImg=k.width>k.height,landscapePage=W>H;
+    if(landscapeImg!==landscapePage) k=rotate(k);
+    if($("rot").checked) k=rotate(rotate(k));
+    return k.toDataURL("image/png");
+  });
+  const imgs=urls.map(u=>{const i=new Image();i.src=u;i.alt="Etichetta";return i});
+  $("prev").replaceChildren(...(imgs.length?imgs:[Object.assign(document.createElement("span"),{className:"empty",textContent:"Nessuna etichetta caricata"})]));
+  $("out").replaceChildren(...urls.map(u=>{const i=new Image();i.src=u;return i}));
+  $("print").disabled=!urls.length;
+  $("info").textContent=urls.length?`${urls.length>1?urls.length+" etichette pronte":"1 etichetta pronta"} · foglio ${W}×${H} mm`:"";
+}
+
+async function handle(files){
+  $("dropTxt").textContent="Caricamento…";
+  try{pages=[];for(const f of files)pages.push(...await loadFile(f));render();
+    $("dropTxt").textContent=[...files].map(f=>f.name).join(", ");}
+  catch(e){$("dropTxt").textContent="Errore: "+e.message}
+}
+
+$("file").addEventListener("change",e=>e.target.files.length&&handle(e.target.files));
+const dr=$("drop");
+dr.addEventListener("dragover",e=>e.preventDefault());
+dr.addEventListener("drop",e=>{e.preventDefault();e.dataTransfer.files.length&&handle(e.dataTransfer.files)});
+document.querySelectorAll("[name=fmt],#trim,#rot").forEach(i=>i.addEventListener("change",()=>pages.length&&render()));
+$("print").addEventListener("click",()=>window.print());
+}
+</script>
+</body>
+</html>
