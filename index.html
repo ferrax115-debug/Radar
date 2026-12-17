@@ -80,6 +80,16 @@
   .cardinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--muted);align-items:center}
   .cardinks .mk{display:inline-flex;align-items:center;gap:4px}
   .cardinks b{color:var(--text);font-weight:600}
+  .deep{display:none;margin:10px auto 0}
+  .others{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+  .others summary{color:var(--muted);font-size:14px;cursor:pointer}
+  .orow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+  .orow:first-of-type{border-top:none}
+  .orow div{flex:1;min-width:0}
+  .orow b{display:block;font-size:14px}
+  .orow small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .help{background:#ffb84d14;border:1px solid #ffb84d55;color:var(--text);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin-top:12px;display:none}
+  .help b{color:var(--warn)}
   .empty{text-align:center;color:var(--muted);padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);font-size:14px;line-height:1.6}
 
   /* pallini inchiostro */
@@ -241,6 +251,7 @@
       <div class="radar-label">Cerca stampanti<small>tocca per scansionare il Wi-Fi</small></div>
     </button>
     <div class="status" id="status"></div>
+    <button class="btn deep" id="deepBtn">🔎 Cerca più a fondo (anche Wi-Fi Direct)</button>
   </section>
 
   <div class="bar">
@@ -251,6 +262,8 @@
     </form>
   </div>
   <div class="grid" id="grid"></div>
+  <div class="help" id="help"></div>
+  <details class="others" id="others" hidden><summary id="othersSum"></summary><div id="othersList"></div></details>
   <div class="empty" id="empty">Premi il radar per cercare le stampanti sulla rete.<br>
     <small>La stampante deve essere accesa e sulla stessa rete Wi-Fi.</small></div>
 </main>
@@ -337,7 +350,7 @@ const reasonIt = r => { const k = r.replace(/-(report|warning|error)$/,""); retu
 const BORING = /^(job-printing|job-incoming|job-queued|job-completed-successfully|processing-to-stop-point|job-data-insufficient)$/;
 const JOBST = {3:"In coda",4:"In attesa",5:"Sta stampando",6:"Fermo",7:"Annullato",8:"Interrotto",9:"Stampato"};
 const pillCls = s => s==="pronta"?"":s==="in stampa"?"busy":s==="ferma"?"stop":"unk";
-const pillTxt = s => s==="in stampa" ? "Sta stampando" : s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
+const pillTxt = s => s==="in stampa" ? "Sta stampando" : s==="vista" ? "Vista, non collegata" : s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
 const ago = s => s==null ? "" : s<60 ? "adesso" : s<3600 ? `${Math.round(s/60)} min fa` : s<86400 ? `${Math.round(s/3600)} h fa` : `${Math.round(s/86400)} g fa`;
 const fmtSize = b => b<1024 ? b+" B" : b<1048576 ? (b/1024).toFixed(0)+" KB" : (b/1048576).toFixed(1)+" MB";
 
@@ -434,6 +447,7 @@ function render(anim){
   $("#empty").style.display = printers.length ? "none" : "block";
   $("#count").textContent = printers.length ? `${printers.length} stampant${printers.length>1?"i":"e"} trovat${printers.length>1?"e":"a"}` : "Nessuna stampante";
   printers.forEach((p,i)=>{
+    if(p.noprint) p.state = "vista";
     const c = document.createElement("div"); c.className="card"+(anim?" new":""); c.style.animationDelay=(i*70)+"ms"; c.tabIndex=0;
     const inks = (p.inks||[]).map(k=>`<span class="mk">${dots(k)} <b>${sheetsTxt(sheets(p,k))}</b></span>`).join("");
     const nq = (p.jobs||[]).length;
@@ -449,19 +463,43 @@ function blips(n){
   for(let i=0;i<n;i++){ const a=Math.random()*6.28, r=s*(.25+Math.random()*.6); const d=document.createElement("div"); d.className="blip";
     d.style.left=(s+Math.cos(a)*r)+"px"; d.style.top=(s+Math.sin(a)*r)+"px"; d.style.animationDelay=(i*.15)+"s"; b.appendChild(d); }
 }
-async function scan(){
+async function scan(deep){
   const R=$("#radar"); if(R.classList.contains("scanning")) return;
-  R.classList.add("scanning"); $("#blips").innerHTML=""; $("#status").textContent="Scansione della rete in corso…";
+  R.classList.add("scanning"); $("#blips").innerHTML=""; $("#deepBtn").style.display="none";
+  $("#status").textContent = deep ? "Ricerca approfondita su più reti (circa 20 secondi)…" : "Scansione della rete in corso…";
   try{
     let res;
-    if(API) res = await api("/api/scan");
+    if(API) res = await api("/api/scan"+(deep?"?deep=1":""));
     else { await sleep(2000); res = {printers:structuredClone(DEMO), subnet:"192.168.1.0/24"}; }
     const manual = printers.filter(p=>p._manual && !res.printers.some(x=>x.ip===p.ip));
     printers = [...res.printers, ...manual];
-    $("#status").textContent = res.printers.length ? `Rete ${res.subnet} scansionata` : `Nessuna stampante su ${res.subnet}. È accesa? È sullo stesso Wi-Fi?`;
+    const real = res.printers.filter(p=>!p.noprint).length;
+    $("#status").textContent = `Il tuo IP ${res.me||"?"} · rete ${res.subnet} · ${res.devices??"?"} dispositivi rispondono` + (res.seconds?` · ${res.seconds}s`:"");
+    $("#deepBtn").style.display = API ? "inline-flex" : "none";
+    showOthers(res.others||[]);
+    showHelp(res, real);
     blips(res.printers.length); render(true); pollAll();
   }catch(e){ $("#status").textContent = "Errore: "+e.message; }
   R.classList.remove("scanning");
+}
+
+function showOthers(list){
+  $("#others").hidden = !list.length;
+  $("#othersSum").textContent = `Altri dispositivi in rete (${list.length}): la stampante è tra questi?`;
+  $("#othersList").innerHTML = list.map(o=>`<div class="orow"><div><b>${esc(o.ip)}</b><small>${esc(o.title||"senza nome")}${o.ports.length?" · porte "+o.ports.join(", "):""}${o.via.length?" · "+o.via.join(", "):""}</small></div>
+    <button class="mini" style="color:var(--text)" data-try="${esc(o.ip)}">Prova</button></div>`).join("");
+  $("#othersList").querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{ $("#manualIp").value=b.dataset.try; $("#manual").requestSubmit(); });
+}
+function showHelp(res, real){
+  const h = $("#help");
+  if(!API || real){ h.style.display="none"; return; }
+  const mobile = /^(10\.|100\.|172\.(1[6-9]|2\d|3[01])\.)/.test(res.me||"") && !(res.mes||[]).some(ip=>ip.startsWith("192.168."));
+  h.innerHTML = `<b>Non trovo la stampante.</b> Controlla in quest'ordine:<br>
+    1. Il telefono è sul <b>Wi-Fi della mamma</b>? Il tuo IP è <b>${esc(res.me)}</b>${mobile?" (sembra rete dati o ospiti: spegni i dati mobili)":""}. La stampante deve avere un IP che inizia uguale.<br>
+    2. Sulla stampante HP: tieni premuto il tasto <b>Wi-Fi</b> (o "i") per stampare il <b>rapporto di rete</b>: leggi l'IP e scrivilo in <b>Aggiungi per IP</b>.<br>
+    3. Se sul telefono vedi una rete <b>DIRECT-xx-HP…</b>, collegati a quella (password sul rapporto o sullo schermo della stampante) e premi <b>Cerca più a fondo</b>.<br>
+    4. Il Wi-Fi "ospiti" del router blocca le stampanti: usa quello principale.`;
+  h.style.display = "block";
 }
 
 /* ───────── stato reale: lettura periodica dalla stampante ───────── */
@@ -491,7 +529,8 @@ function fillLive(p){
   const info = [["Stato",pillTxt(p.state)],["IP",p.ip],["Posizione",p.location||"—"],["Colore",p.ipp?(p.color?"Sì":"Solo bianco e nero"):"—"],
     ["Protocollo",[p.ipp&&"IPP",p.raw&&"RAW 9100"].filter(Boolean).join(" + ")||"—"]];
   $("#dInfo").innerHTML = info.map(([k,v])=>`<span>${esc(k)}</span><span>${esc(v)}</span>`).join("");
-  $("#dWarn").textContent = (p.reasons||[]).map(reasonIt).join(" · ") || (p.message||"");
+  $("#dWarn").textContent = p.noprint ? "Trovata in rete, ma non accetta stampe da qui (IPP e porta 9100 chiuse). Apri il Pannello stampante e attiva IPP / AirPrint / stampa di rete." :
+    (p.reasons||[]).map(reasonIt).join(" · ") || (p.message||"");
   const inks = p.inks||[]; $("#inkSec").style.display = inks.length?"block":"none";
   $("#dInk").innerHTML = inks.map((k,i)=>{ const s = sheets(p,k), n = inkColors(k).length;
     return `<div class="inkrow big"><div class="dots">${dots(k)}</div>
@@ -754,7 +793,8 @@ $("#scrim").onclick = closeTop;
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeTop(); });
 
 /* ───────── pulsanti ───────── */
-$("#radar").onclick = scan;
+$("#radar").onclick = () => scan(false);
+$("#deepBtn").onclick = () => scan(true);
 $("#shopBtn").onclick = openQuick;
 $("#qPrinter").onchange = renderPickers;
 $("#printBtn").onclick = () => busy($("#printBtn"), ()=>sendPending(current));

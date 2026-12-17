@@ -17,6 +17,7 @@ import http.server
 import ipaddress
 import json
 import os
+import re
 import secrets
 import socket
 import ssl
@@ -33,16 +34,37 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ─────────────────────────────── rete locale ───────────────────────────────
 
 
-def local_ip():
-    """IP di questo computer sulla rete Wi-Fi (nessun pacchetto viene inviato)."""
+def _route_ip(target):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.connect(("10.255.255.255", 1))
+        s.connect((target, 1))  # UDP: non parte nessun pacchetto, serve solo a sapere l'interfaccia
         return s.getsockname()[0]
     except OSError:
-        return "127.0.0.1"
+        return None
     finally:
         s.close()
+
+
+def local_ips():
+    """Indirizzi privati di questo dispositivo (Wi-Fi), il principale per primo."""
+    cand = [_route_ip("10.255.255.255"), _route_ip("192.168.255.255"), _route_ip("8.8.8.8")]
+    try:
+        cand += socket.gethostbyname_ex(socket.gethostname())[2]
+    except OSError:
+        pass
+    out = []
+    for ip in cand:
+        try:
+            a = ipaddress.ip_address(ip or "")
+        except ValueError:
+            continue
+        if a.is_private and not a.is_loopback and not a.is_link_local and ip not in out:
+            out.append(ip)
+    return out or ["127.0.0.1"]
+
+
+def local_ip():
+    return local_ips()[0]
 
 
 # ─────────────────────────────── mDNS / Bonjour ───────────────────────────────
@@ -182,16 +204,104 @@ def _open(ip, port, t=0.6):
         return False
 
 
-def port_scan(my_ip):
-    net = ipaddress.ip_network(my_ip + "/24", strict=False)
-    hosts = [str(h) for h in net.hosts() if str(h) != my_ip]
-    jobs = [(h, p) for h in hosts for p in (631, 9100)]
+SCAN_PORTS = (631, 9100, 80)
+# Reti di casa più comuni + Wi-Fi Direct HP (192.168.223.x) ed Epson/Canon (192.168.223/192.168.49)
+EXTRA_NETS = ["192.168.0.0/24", "192.168.1.0/24", "192.168.2.0/24", "192.168.10.0/24", "192.168.100.0/24",
+              "192.168.178.0/24", "192.168.8.0/24", "192.168.223.0/24", "192.168.49.0/24", "10.0.0.0/24",
+              "10.0.1.0/24", "172.16.0.0/24"]
+
+
+def port_scan(nets, me):
+    hosts = []
+    for n in nets:
+        hosts += [str(h) for h in ipaddress.ip_network(n).hosts() if str(h) not in me and str(h) not in hosts]
+    jobs = [(h, p) for h in hosts for p in SCAN_PORTS]
     found = {}
-    with cf.ThreadPoolExecutor(max_workers=200) as ex:
+    with cf.ThreadPoolExecutor(max_workers=256) as ex:
         for (h, p), ok in zip(jobs, ex.map(lambda j: _open(*j), jobs)):
             if ok:
                 found.setdefault(h, {"ip": h, "ports": set(), "services": set()})["ports"].add(p)
     return found
+
+
+# ─────────────────────────────── SSDP / UPnP e WS-Discovery (usati da HP, Epson, Canon…) ──────────────
+
+
+def _udp_probe(my_ip, dest, payloads, timeout=2.5):
+    replies = {}
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    try:
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 4)
+        try:
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(my_ip))
+        except OSError:
+            pass
+        sock.bind(("", 0))
+        for pl in payloads:
+            sock.sendto(pl, dest)
+        sock.settimeout(0.3)
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                data, addr = sock.recvfrom(16000)
+            except socket.timeout:
+                continue
+            replies[addr[0]] = replies.get(addr[0], "") + data.decode("utf-8", "replace")[:4000]
+    except OSError:
+        pass
+    finally:
+        sock.close()
+    return replies
+
+
+def ssdp_probe(my_ip):
+    msg = lambda st: ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\n"  # noqa: E731
+                      f"MX: 2\r\nST: {st}\r\n\r\n").encode()
+    return _udp_probe(my_ip, ("239.255.255.250", 1900),
+                      [msg("ssdp:all"), msg("urn:schemas-upnp-org:device:Printer:1"), msg("upnp:rootdevice")])
+
+
+def wsd_probe(my_ip):
+    mid = secrets.token_hex(16)
+    mid = f"{mid[:8]}-{mid[8:12]}-{mid[12:16]}-{mid[16:20]}-{mid[20:]}"
+    xml = ('<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" '
+           'xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsd="http://schemas.xmlsoap.org/ws/2005/04/discovery" '
+           'xmlns:wsdp="http://schemas.xmlsoap.org/ws/2006/02/devprof"><soap:Header>'
+           '<wsa:To>urn:schemas-xmlsoap-org:ws:2005:04:discovery</wsa:To>'
+           '<wsa:Action>http://schemas.xmlsoap.org/ws/2005/04/discovery/Probe</wsa:Action>'
+           f'<wsa:MessageID>urn:uuid:{mid}</wsa:MessageID></soap:Header><soap:Body><wsd:Probe>'
+           '<wsd:Types>wsdp:Device</wsd:Types></wsd:Probe></soap:Body></soap:Envelope>').encode()
+    return _udp_probe(my_ip, ("239.255.255.250", 3702), [xml, xml])
+
+
+PRINTER_WORDS = re.compile(r"print|stampant|imprim|drucker|laserjet|deskjet|officejet|envy|smart ?tank|photosmart|"
+                           r"pixma|maxify|imageclass|ecotank|workforce|expression|brother|epson|canon|kyocera|"
+                           r"lexmark|xerox|ricoh|pantum|\bhp\b|hewlett", re.I)
+
+
+def http_title(ip):
+    """Titolo della pagina web del dispositivo (le stampanti di solito si presentano col nome del modello)."""
+    for scheme in ("http", "https"):
+        try:
+            if scheme == "https":
+                ctx = ssl.create_default_context()
+                ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+                c = http.client.HTTPSConnection(ip, 443, timeout=2.5, context=ctx)
+            else:
+                c = http.client.HTTPConnection(ip, 80, timeout=2.5)
+            c.request("GET", "/", headers={"User-Agent": "Mozilla/5.0"})
+            r = c.getresponse()
+            body = r.read(60000).decode("utf-8", "replace")
+            server = r.getheader("Server", "") or ""
+            c.close()
+            if r.status in (301, 302, 303, 307, 308) and scheme == "http":
+                continue
+            m = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+            title = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+            return title[:80], server[:60], bool(PRINTER_WORDS.search(title + " " + server + " " + body[:3000]))
+        except Exception:  # noqa: BLE001
+            continue
+    return "", "", False
 
 
 # ─────────────────────────────── protocollo IPP ───────────────────────────────
@@ -410,7 +520,7 @@ def describe(p):
     out = {"ip": p["ip"], "ports": sorted(p.get("ports", [])), "name": p.get("name"),
            "model": p.get("model"), "location": p.get("location"),
            "admin": p.get("admin") or f"http://{p['ip']}/", "ipp": False, "raw": 9100 in p.get("ports", [])}
-    if 631 in p.get("ports", []) or "ipp" in p.get("services", set()) or p.get("rp"):
+    if 631 in p.get("ports", []) or "ipp" in p.get("services", set()) or "ipps" in p.get("services", set()) or p.get("rp"):
         path, at = get_attrs(p["ip"], p.get("rp"))
         if at:
             one = lambda k: (at.get(k) or [None])[0]  # noqa: E731
@@ -428,24 +538,79 @@ def describe(p):
                 out["admin"] = one("printer-more-info")
             names, levels = at.get("marker-names", []), at.get("marker-levels", [])
             out["inks"] = inks_from(at)
-    if not out["ipp"] and not out["raw"] and not p.get("services"):
+    if not out["ipp"] and p.get("hint") and 631 not in p.get("ports", []):
+        # trovata da SSDP/WSD/pagina web ma la porta IPP non aveva risposto alla scansione: riprovo con calma
+        path, at = get_attrs(p["ip"], p.get("rp"))
+        if at:
+            p["ports"].add(631)
+            return describe(p)
+    if not out["ipp"] and not out["raw"] and not p.get("services") and not p.get("hint"):
         return None
-    out["name"] = out["name"] or out["model"] or f"Stampante {p['ip']}"
+    out["name"] = out["name"] or p.get("hint_name") or out["model"] or f"Stampante {p['ip']}"
+    if not out["ipp"] and not out["raw"]:
+        out["noprint"] = True  # vista in rete ma non accetta stampe da qui
+    out["via"] = sorted(p.get("seen", []))
     return out
 
 
-def scan():
-    me = local_ip()
-    found = port_scan(me)
-    for ip, d in mdns_browse(me).items():
-        cur = found.setdefault(ip, {"ip": ip, "ports": set(), "services": set()})
+def _hint_from(text):
+    t = re.sub(r"<[^>]+>", " ", text)
+    for pat in (r"(?im)^SERVER:\s*(.+)$", r"(?i)<(?:\w+:)?ModelName[^>]*>([^<]+)<", r"(?i)<(?:\w+:)?FriendlyName[^>]*>([^<]+)<"):
+        m = re.search(pat, text)
+        if m and PRINTER_WORDS.search(m.group(1)):
+            parts = [x.strip() for x in m.group(1).split(";") if PRINTER_WORDS.search(x) and "server" not in x.lower()]
+            return (parts[0] if parts else m.group(1).strip())[:60]
+    return None
+
+
+def scan(deep=False):
+    t0 = time.time()
+    mes = local_ips()
+    me = mes[0]
+    nets = [str(ipaddress.ip_network(ip + "/24", strict=False)) for ip in mes if not ip.startswith("127.")]
+    if deep:
+        nets += [n for n in EXTRA_NETS if n not in nets]
+    with cf.ThreadPoolExecutor(max_workers=4) as ex:
+        f_ports = ex.submit(port_scan, nets, mes)
+        f_mdns = ex.submit(mdns_browse, me)
+        f_ssdp = ex.submit(ssdp_probe, me)
+        f_wsd = ex.submit(wsd_probe, me)
+        found, md, ss, ws = f_ports.result(), f_mdns.result(), f_ssdp.result(), f_wsd.result()
+    new = lambda ip: found.setdefault(ip, {"ip": ip, "ports": set(), "services": set()})  # noqa: E731
+    for ip, d in md.items():
+        cur = new(ip)
         cur["ports"] |= d.pop("ports")
         cur["services"] |= d.pop("services")
         cur.update({k: v for k, v in d.items() if v})
+        cur.setdefault("seen", set()).add("Bonjour")
+    for ip, txt in ss.items():
+        cur = new(ip)
+        cur.setdefault("seen", set()).add("UPnP")
+        if re.search(r"printer", txt, re.I) or _hint_from(txt):
+            cur["hint"] = True
+            cur["hint_name"] = cur.get("hint_name") or _hint_from(txt)
+    for ip, txt in ws.items():
+        cur = new(ip)
+        cur.setdefault("seen", set()).add("WSD")
+        if re.search(r"print", txt, re.I):
+            cur["hint"] = True
+    # pagina web: per tutto ciò che ha la porta 80 aperta ma non è già una stampante sicura
+    web = [d for d in found.values() if 80 in d["ports"] and not ({631, 9100} & d["ports"]) and not d.get("services")]
+    with cf.ThreadPoolExecutor(max_workers=24) as ex:
+        for d, (title, server, isp) in zip(web, ex.map(lambda d: http_title(d["ip"]), web)):
+            d["title"], d["server"] = title, server
+            if isp:
+                d["hint"] = True
+                d["hint_name"] = d.get("hint_name") or title or None
     with cf.ThreadPoolExecutor(max_workers=16) as ex:
         res = [r for r in ex.map(describe, found.values()) if r]
-    return {"me": me, "subnet": str(ipaddress.ip_network(me + "/24", strict=False)),
-            "printers": sorted(res, key=lambda r: r["ip"])}
+    pips = {r["ip"] for r in res}
+    others = [{"ip": d["ip"], "ports": sorted(d["ports"]), "title": d.get("title") or d.get("server") or "",
+               "via": sorted(d.get("seen", []))} for d in found.values() if d["ip"] not in pips]
+    return {"me": me, "mes": mes, "subnet": ", ".join(nets[:3]) + (f" (+{len(nets) - 3})" if len(nets) > 3 else ""),
+            "deep": deep, "seconds": round(time.time() - t0, 1), "devices": len(found),
+            "printers": sorted(res, key=lambda r: r["ip"]),
+            "others": sorted(others, key=lambda o: tuple(int(x) for x in o["ip"].split(".")))[:60]}
 
 
 # ─────────────────────────────── stampa ───────────────────────────────
@@ -612,11 +777,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json({"ok": True, "me": local_ip(),
                                    "phone": f"http://{local_ip()}:{PORT}/?k={KEY}" if LAN and self._local_client() else None})
             if u.path == "/api/scan":
-                return self._json(scan())
+                return self._json(scan(deep=q.get("deep") == "1"))
             if u.path == "/api/printer":
                 ip = _ip_arg(q)
-                ports = {p for p in (631, 9100) if _open(ip, p, 1.5)}
-                r = describe({"ip": ip, "ports": ports, "services": set(), "rp": _path_arg(q)})
+                ports = {p for p in (631, 9100) if _open(ip, p, 2)}
+                title = "" if ports else http_title(ip)[0]
+                r = describe({"ip": ip, "ports": ports, "services": set(), "rp": _path_arg(q),
+                              "hint": bool(ports or title), "hint_name": title or None}) if (ports or title) else None
                 return self._json(r or {"error": "Nessuna stampante risponde a " + ip}, 200 if r else 404)
             if u.path == "/api/status":
                 return self._json(printer_status(_ip_arg(q), _path_arg(q) or ""))
