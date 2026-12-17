@@ -101,6 +101,47 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast.ok{border-color:var(--accent)} .toast.err{border-color:var(--bad)}
   .spin{width:16px;height:16px;border:2px solid #fff4;border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+
+  /* negozio Lisa Style */
+  .shop{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#2a1d22,#1c1a24 60%);border:1px solid #4a3340;border-radius:22px;padding:16px 20px;margin:4px 0 26px;cursor:pointer;transition:.18s;text-align:left;width:100%;color:var(--text);font:inherit}
+  .shop:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 14px 34px #0007}
+  .shop .logo{width:64px;height:64px;flex:none}
+  .shop .t{flex:1;min-width:0}
+  .shop .t b{display:block;font-size:18px;font-family:Georgia,"Times New Roman",serif;letter-spacing:.5px}
+  .shop .t small{color:var(--muted);font-size:13px}
+  .shop .go{background:var(--rose);color:#2a1218;font-weight:700;border-radius:14px;padding:12px 18px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+  .shop .go svg{width:20px;height:20px}
+  :root{--rose:#f0a8b8}
+  .modal{position:fixed;left:50%;top:50%;width:min(460px,94vw);max-height:92vh;overflow-y:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:.22s;
+    background:linear-gradient(180deg,#24191e,var(--panel) 140px);border:1px solid #4a3340;border-radius:24px;padding:24px;z-index:5}
+  .modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+  .modal .head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+  .modal .head .logo{width:56px;height:56px}
+  .modal h2{margin:0;font-family:Georgia,serif;font-size:22px}
+  .modal label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;display:block;margin:14px 0 6px}
+  .modal select{width:100%}
+  .bigprint{width:100%;justify-content:center;margin-top:18px;padding:16px;font-size:17px;background:var(--rose);color:#2a1218;border:none}
+  .bigprint:hover{filter:brightness(1.07)}
+  .fav{color:var(--rose)}
+
+  /* coda di stampa */
+  .jobs{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:8;width:min(340px,92vw)}
+  .job{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;box-shadow:0 14px 34px #0009;animation:rise .3s ease-out}
+  .job.done{border-color:var(--accent)} .job.fail{border-color:var(--bad)}
+  .job .ico{width:52px;height:52px}
+  .job b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job .st{font-size:13px;font-weight:600;color:var(--accent2);margin-top:2px}
+  .job.done .st{color:var(--accent)} .job.fail .st{color:var(--bad)}
+  .job .prog{grid-column:1/-1;height:4px;background:#0d1117;border-radius:2px;overflow:hidden;position:relative}
+  .job .prog i{position:absolute;top:0;bottom:0;width:35%;background:var(--accent2);border-radius:2px;animation:indet 1.2s ease-in-out infinite}
+  .job.done .prog i{width:100%;left:0;animation:none;background:var(--accent)}
+  .job.fail .prog i{width:100%;left:0;animation:none;background:var(--bad)}
+  .job .x{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .job .x:hover{color:var(--bad);border-color:var(--bad)}
+  @keyframes indet{from{left:-35%}to{left:100%}}
+  .pill.busy{animation:blink 1.2s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -114,6 +155,15 @@
 <div class="demo" id="demo">Modalità demo: stai vedendo stampanti finte. Per quelle vere avvia <b>radar.py</b> sul computer collegato al Wi-Fi (doppio clic su <b>avvia</b>).</div>
 
 <main>
+  <button class="shop" id="shopBtn" type="button">
+    <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lsa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d0"/><stop offset=".55" stop-color="#e8a0b4"/><stop offset="1" stop-color="#c98a6b"/></linearGradient></defs>
+      <circle cx="32" cy="32" r="30" fill="#1a1216" stroke="url(#lsa)" stroke-width="2.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="url(#lsa)" stroke-width=".8" opacity=".6"/>
+      <text x="32" y="40" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="22" fill="url(#lsa)">LS</text>
+      <text x="32" y="51" text-anchor="middle" font-family="Georgia,serif" font-size="5.2" letter-spacing="1.4" fill="#e8a0b4">STYLE</text></svg>
+    <span class="t"><b>Lisa Style</b><small id="shopSub">Stampa rapida del negozio · scegli la stampante</small></span>
+    <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Stampa rapida</span>
+  </button>
+
   <section class="hero">
     <button class="radar" id="radar" aria-label="Cerca stampanti">
       <div class="ring" style="--i:0"></div><div class="ring" style="--i:30px"></div>
@@ -162,10 +212,32 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Stampa</button>
       <button class="btn" id="testBtn">Pagina di prova</button>
       <button class="btn" id="webBtn">Pannello web</button>
-      <button class="btn wide" id="refreshBtn">Aggiorna stato</button>
+      <button class="btn" id="refreshBtn">Aggiorna stato</button>
+      <button class="btn fav" id="favBtn">☆ Lisa Style</button>
     </div>
   </div>
 </aside>
+<div class="modal" id="quick" role="dialog" aria-label="Stampa rapida Lisa Style">
+  <button class="close" id="qClose" aria-label="Chiudi">×</button>
+  <div class="head"><svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lsb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d0"/><stop offset=".55" stop-color="#e8a0b4"/><stop offset="1" stop-color="#c98a6b"/></linearGradient></defs>
+      <circle cx="32" cy="32" r="30" fill="#1a1216" stroke="url(#lsb)" stroke-width="2.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="url(#lsb)" stroke-width=".8" opacity=".6"/>
+      <text x="32" y="40" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="22" fill="url(#lsb)">LS</text>
+      <text x="32" y="51" text-anchor="middle" font-family="Georgia,serif" font-size="5.2" letter-spacing="1.4" fill="#e8a0b4">STYLE</text></svg><div><h2>Lisa Style</h2><small style="color:var(--muted)">Stampa rapida</small></div></div>
+  <label class="lbl" for="qPrinter">Stampante del negozio</label>
+  <select id="qPrinter"></select>
+  <div id="qHint" class="warns"></div>
+  <label class="lbl">Cosa stampi</label>
+  <label class="drop" id="qDrop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--rose)"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <span id="qFileTxt">Trascina qui il file o <u>sfoglia</u></span><br><small>PDF, JPG, PNG, TXT</small>
+    <input type="file" id="qFile" hidden accept=".pdf,.jpg,.jpeg,.png,.txt,application/pdf,image/*,text/plain">
+  </label>
+  <div class="file" style="display:flex"><span style="color:var(--muted);font-size:14px">Copie</span>
+    <div class="stepper"><button type="button" id="qMinus">−</button><span id="qCopies">1</span><button type="button" id="qPlus">+</button></div></div>
+  <button class="btn bigprint" id="qGo" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>STAMPA</button>
+</div>
+<div class="jobs" id="jobs"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -196,13 +268,16 @@ function printerIcon(color, state){
     ${stripe}
     <circle cx="76" cy="50" r="4" fill="${led}"><animate attributeName="opacity" values="1;.35;1" dur="${state==="in stampa"?".8s":"2.4s"}" repeatCount="indefinite"/></circle>
     <rect x="66" y="58" width="16" height="4" rx="2" fill="#8592a3"/>
-    <rect x="22" y="66" width="56" height="20" rx="2" fill="#fff" stroke="#cfd7e1"/>
+    <g>${state==="in stampa"?`<animateTransform attributeName="transform" type="translate" values="0 -16;0 0;0 0" keyTimes="0;.75;1" dur="1.4s" repeatCount="indefinite"/>`:""}
+      <rect x="22" y="66" width="56" height="20" rx="2" fill="#fff" stroke="#cfd7e1"/>
+      ${state==="in stampa"?`<path d="M30 72h40M30 77h30" stroke="#c7d0db" stroke-width="2" stroke-linecap="round"/>`:""}</g>
     <rect x="18" y="64" width="64" height="5" rx="2" fill="#2d3642"/>
   </svg>`;
 }
 
 const pillCls = s => s==="pronta"?"":s==="in stampa"?"busy":s==="ferma"?"stop":"unk";
-const pillTxt = s => s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
+const pillTxt = s => s==="in stampa" ? "Sta stampando" : s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
+const eff = p => p._printing ? "in stampa" : p.state;
 const inkColor = c => { const m = (c||"").match(/#[0-9a-f]{6}/gi) || ["#888888"]; return m.length>1 ? `linear-gradient(90deg,${m.join(",")})` : (m[0].toLowerCase()==="#000000"?"#3b4451":m[0]); };
 
 function toast(msg, kind=""){ const t=$("#toast"); t.textContent=msg; t.className="toast on "+kind; clearTimeout(t._h); t._h=setTimeout(()=>t.className="toast",3600); }
@@ -224,7 +299,7 @@ function render(){
   printers.forEach((p,i)=>{
     const c = document.createElement("div"); c.className="card"; c.style.animationDelay = (i*70)+"ms"; c.tabIndex=0;
     const bars = (p.inks||[]).map(k=>`<span><i style="width:${Math.max(0,k.level)}%;background:${inkColor(k.color)}"></i></span>`).join("");
-    c.innerHTML = `<span class="pill ${pillCls(p.state)}">${pillTxt(p.state)}</span><div class="ico">${printerIcon(p.color,p.state)}</div>
+    c.innerHTML = `<span class="pill ${pillCls(eff(p))}">${pillTxt(eff(p))}</span><div class="ico">${printerIcon(p.color,eff(p))}</div>
       <h3></h3><div class="sub"></div>${bars?`<div class="minibars">${bars}</div>`:""}`;
     c.querySelector("h3").textContent = p.name; c.querySelector(".sub").textContent = `${p.ip}${p.location?" · "+p.location:""}`;
     c.onclick = () => open(p); c.onkeydown = e => { if(e.key==="Enter") open(p); };
@@ -255,8 +330,8 @@ async function scan(){
 
 function open(p){
   current = p; file=null; copies=1; $("#copies").textContent=1; $("#fileRow").style.display="none"; $("#printBtn").disabled=true;
-  $("#dIco").innerHTML = printerIcon(p.color,p.state); $("#dName").textContent = p.name; $("#dModel").textContent = p.model && p.model!==p.name ? p.model : "";
-  const info = [["IP",p.ip],["Stato",pillTxt(p.state)],["Posizione",p.location||"—"],["Colore",p.ipp?(p.color?"Sì":"Solo bianco e nero"):"—"],
+  $("#dIco").innerHTML = printerIcon(p.color,eff(p)); favLabel(); $("#dName").textContent = p.name; $("#dModel").textContent = p.model && p.model!==p.name ? p.model : "";
+  const info = [["IP",p.ip],["Stato",pillTxt(eff(p))],["Posizione",p.location||"—"],["Colore",p.ipp?(p.color?"Sì":"Solo bianco e nero"):"—"],
     ["Coda",p.ipp?`${p.jobs||0} lavori`:"—"],["Protocollo",[p.ipp&&"IPP",p.raw&&"RAW 9100"].filter(Boolean).join(" + ")||"—"]];
   $("#dInfo").innerHTML = ""; info.forEach(([k,v])=>{ const a=document.createElement("span"),b=document.createElement("span"); a.textContent=k; b.textContent=v; $("#dInfo").append(a,b); });
   $("#dWarn").textContent = (p.reasons||[]).map(reasonIt).join(" · ") || (p.message||"");
@@ -290,14 +365,11 @@ $("#minus").onclick=()=>{copies=Math.max(1,copies-1);$("#copies").textContent=co
 $("#plus").onclick=()=>{copies=Math.min(99,copies+1);$("#copies").textContent=copies;};
 
 $("#printBtn").onclick = () => busy($("#printBtn"), async()=>{
-  if(!API){ await new Promise(r=>setTimeout(r,1200)); return toast(`✓ (demo) "${file.name}" inviato a ${current.name}`,"ok"); }
-  const r = await api(`/api/print?${q(current)}&copies=${copies}&name=${encodeURIComponent(file.name)}`,
-    {method:"POST", headers:{"Content-Type": file.type || (file.name.endsWith(".txt")?"text/plain":"application/octet-stream")}, body:file});
-  toast(`✓ Inviato via ${r.via}${r.job?" · lavoro #"+r.job:""}`,"ok");
+  await sendFile(current, file, copies);
 });
 $("#testBtn").onclick = () => busy($("#testBtn"), async()=>{
-  if(!API){ await new Promise(r=>setTimeout(r,1000)); return toast("✓ (demo) pagina di prova inviata","ok"); }
-  const r = await api(`/api/testpage?${q(current)}`,{method:"POST"}); toast(`✓ Pagina di prova inviata via ${r.via}`,"ok");
+  const r = API ? await api(`/api/testpage?${q(current)}`,{method:"POST"}) : {via:"IPP", job:"demo"};
+  trackJob(current, "Pagina di prova", r, 1);
 });
 $("#webBtn").onclick = () => window.open(current.admin || `http://${current.ip}/`, "_blank", "noopener");
 $("#refreshBtn").onclick = () => busy($("#refreshBtn"), async()=>{
@@ -312,6 +384,98 @@ $("#manual").onsubmit = async e => {
   try{ const p = await api(`/api/printer?ip=${ip}`); p._manual=true; printers = [...printers.filter(x=>x.ip!==ip), p]; render(); $("#manualIp").value=""; $("#status").textContent=""; open(p); }
   catch(err){ $("#status").textContent=""; toast("✕ "+err.message,"err"); }
 };
+
+/* ───────── invio e coda di stampa ───────── */
+async function sendFile(p, f, n){
+  let r;
+  if(API) r = await api(`/api/print?${q(p)}&copies=${n}&name=${encodeURIComponent(f.name)}`,
+    {method:"POST", headers:{"Content-Type": f.type || (f.name.endsWith(".txt")?"text/plain":"application/octet-stream")}, body:f});
+  else { await new Promise(x=>setTimeout(x,600)); r = {via:"IPP", job:"demo"}; }
+  trackJob(p, f.name, r, n);
+}
+
+const JOB = {3:"In coda…",4:"In attesa",5:"Sta stampando",6:"Fermo",7:"Annullato",8:"Interrotto",9:"Stampato ✓"};
+const active = new Set();
+function setPrinting(ip, on){
+  on ? active.add(ip) : active.delete(ip);
+  printers.forEach(x=>{ if(x.ip===ip) x._printing = on; }); render();
+  if(current && current.ip===ip && $("#drawer").classList.contains("on")) $("#dIco").innerHTML = printerIcon(current.color, eff(current));
+}
+
+function trackJob(p, name, r, n){
+  const el = document.createElement("div"); el.className="job";
+  el.innerHTML = `<div class="ico"></div><div style="min-width:0"><b></b><small></small><div class="st"></div></div><button class="x">Annulla</button><div class="prog"><i></i></div>`;
+  el.querySelector("b").textContent = name; el.querySelector("small").textContent = `${p.name} · ${n} ${n>1?"copie":"copia"}`;
+  $("#jobs").prepend(el);
+  const ico = el.querySelector(".ico"), st = el.querySelector(".st"), x = el.querySelector(".x");
+  let stopped = false, demoT = 0;
+  const show = (code, pages, extra) => {
+    const printing = code===5 || code===3;
+    ico.innerHTML = printerIcon(p.color, printing ? "in stampa" : code===9 ? "pronta" : "ferma");
+    st.textContent = (JOB[code]||"…") + (code===5 && pages ? ` · pagina ${pages}` : "") + (extra ? " · "+extra : "");
+    if(code>=7){ stopped = true; el.classList.add(code===9?"done":"fail"); x.remove(); setPrinting(p.ip,false); setTimeout(()=>el.remove(), 7000); }
+  };
+  setPrinting(p.ip, true); show(3);
+  x.onclick = async () => {
+    try{ if(API && r.job) await api(`/api/cancel?${q(p)}&job=${r.job}`,{method:"POST"}); show(7); }
+    catch(e){ toast("✕ "+e.message,"err"); }
+  };
+  if(!r.job){ // RAW 9100: la stampante non dice a che punto è
+    x.remove(); show(5,0,"via RAW");
+    setTimeout(()=>{ if(!stopped){ st.textContent = "Inviato ✓ (controlla la stampante)"; el.classList.add("done"); setPrinting(p.ip,false); setTimeout(()=>el.remove(),7000);} }, 9000);
+    return;
+  }
+  const poll = async () => {
+    if(stopped) return;
+    try{
+      let j;
+      if(!API){ demoT++; const pages = Math.max(1,n)*2; j = demoT<2 ? {state:3} : demoT<2+pages ? {state:5,pages:demoT-1} : {state:9}; }
+      else j = await api(`/api/job?${q(p)}&job=${r.job}`);
+      const why = (j.reasons||[]).filter(x=>!/^(job-printing|job-incoming|job-queued|processing-to-stop-point|job-completed-successfully)$/.test(x)).map(reasonIt).join(", ");
+      show(j.state, j.pages, why);
+    }catch{ /* rete instabile: riprova */ }
+    if(!stopped) setTimeout(poll, 1300);
+  };
+  setTimeout(poll, 800);
+}
+
+/* ───────── Lisa Style · stampa rapida ───────── */
+const FAV_KEY = "radar.lisaStyle";
+let qFile = null, qCopies = 1;
+const getFav = () => { try{ return JSON.parse(localStorage.getItem(FAV_KEY)); }catch{ return null; } };
+const setFav = p => { const {_printing,_manual,...clean} = p; localStorage.setItem(FAV_KEY, JSON.stringify(clean)); shopSub(); };
+function shopSub(){ const f = getFav(); $("#shopSub").textContent = f ? `Stampa rapida su ${f.name}` : "Stampa rapida del negozio · scegli la stampante"; }
+function favLabel(){ const f=getFav(); const on = f && current && f.ip===current.ip; $("#favBtn").textContent = on ? "★ Stampante Lisa Style" : "☆ Usa per Lisa Style"; }
+$("#favBtn").onclick = () => { setFav(current); favLabel(); toast(`★ ${current.name} è la stampante di Lisa Style`,"ok"); };
+
+function openQuick(){
+  const f = getFav(), list = [...printers.filter(p=>p.ipp||p.raw)];
+  if(f && !list.some(p=>p.ip===f.ip)) list.unshift(f);
+  const sel = $("#qPrinter"); sel.innerHTML = "";
+  list.forEach(p=>{ const o=document.createElement("option"); o.value=p.ip; o.textContent=`${p.name} (${p.ip})`; sel.appendChild(o); });
+  if(f) sel.value = f.ip;
+  sel._list = list;
+  $("#qHint").textContent = list.length ? "" : "Nessuna stampante ancora: chiudi, premi il radar e torna qui.";
+  qFile=null; qCopies=1; $("#qCopies").textContent=1; $("#qFileTxt").innerHTML="Trascina qui il file o <u>sfoglia</u>"; $("#qGo").disabled=true;
+  $("#quick").classList.add("on"); $("#scrim").classList.add("on");
+}
+function closeQuick(){ $("#quick").classList.remove("on"); if(!$("#drawer").classList.contains("on")) $("#scrim").classList.remove("on"); }
+function qPick(f){ if(!f) return; qFile=f; $("#qFileTxt").textContent = "📄 "+f.name; $("#qGo").disabled = !$("#qPrinter").value; }
+$("#shopBtn").onclick = openQuick; $("#qClose").onclick = closeQuick;
+$("#scrim").addEventListener("click", closeQuick);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeQuick(); });
+$("#qFile").onchange = e => qPick(e.target.files[0]);
+const qd=$("#qDrop");
+["dragenter","dragover"].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();qd.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();qd.classList.remove("over");}));
+qd.addEventListener("drop", e=>qPick(e.dataTransfer.files[0]));
+$("#qMinus").onclick=()=>{qCopies=Math.max(1,qCopies-1);$("#qCopies").textContent=qCopies;};
+$("#qPlus").onclick=()=>{qCopies=Math.min(99,qCopies+1);$("#qCopies").textContent=qCopies;};
+$("#qGo").onclick = () => busy($("#qGo"), async()=>{
+  const p = $("#qPrinter")._list.find(x=>x.ip===$("#qPrinter").value);
+  setFav(p); await sendFile(p, qFile, qCopies); closeQuick();
+});
+shopSub();
 init();
 </script>
 </body>

@@ -392,6 +392,32 @@ def print_doc(ip, path, data, mime, name, copies, use_raw=False):
     return {"ok": True, "via": "RAW 9100"}
 
 
+JOB_ATTRS = ["job-state", "job-state-reasons", "job-impressions-completed",
+             "job-media-sheets-completed", "job-name", "job-state-message"]
+
+
+def job_status(ip, path, job_id):
+    uri = f"ipp://{ip}:631/{path}"
+    extra = _attr(0x21, "job-id", int(job_id))
+    extra += b"".join(_attr(0x44, "requested-attributes" if i == 0 else "", w) for i, w in enumerate(JOB_ATTRS))
+    st, at = ipp_post(ip, path, ipp_request(0x0009, uri, extra), timeout=5)
+    if st >= 0x0400:
+        # lavoro non più presente in memoria: di solito vuol dire già stampato
+        return {"state": 9, "gone": True}
+    one = lambda k: (at.get(k) or [None])[0]  # noqa: E731
+    return {"state": one("job-state") or 3, "pages": one("job-impressions-completed") or one("job-media-sheets-completed") or 0,
+            "reasons": [r for r in at.get("job-state-reasons", []) if r and r != "none"],
+            "message": one("job-state-message")}
+
+
+def cancel_job(ip, path, job_id):
+    uri = f"ipp://{ip}:631/{path}"
+    st, _ = ipp_post(ip, path, ipp_request(0x0008, uri, _attr(0x21, "job-id", int(job_id))))
+    if st >= 0x0400:
+        raise RuntimeError(f"annullamento rifiutato (IPP 0x{st:04x})")
+    return {"ok": True}
+
+
 # ─────────────────────────────── server web ───────────────────────────────
 
 
@@ -428,6 +454,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._json({"ok": True, "me": local_ip()})
         elif u.path == "/api/scan":
             self._json(scan())
+        elif u.path == "/api/job":
+            try:
+                ipaddress.ip_address(q.get("ip", ""))
+                self._json(job_status(q["ip"], q.get("path", ""), int(q.get("job", 0))))
+            except Exception as e:  # noqa: BLE001
+                self._json({"error": str(e)}, 502)
         elif u.path == "/api/printer":
             ip = q.get("ip", "")
             try:
@@ -456,6 +488,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/testpage":
                 r = print_doc(ip, path, test_page_pdf(), "application/pdf", "Pagina di prova", 1,
                               use_raw=path is None)
+            elif u.path == "/api/cancel":
+                r = cancel_job(ip, path or "", int(q.get("job", 0)))
             elif u.path == "/api/print":
                 n = int(self.headers.get("Content-Length", 0))
                 if n <= 0 or n > 200 * 1024 * 1024:
