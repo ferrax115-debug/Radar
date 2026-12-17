@@ -218,7 +218,10 @@
   </div>
   <div class="net"><button class="chip" id="phoneBtn" hidden>📱 Telefono</button><span class="dot" id="netDot"></span><span id="netTxt">collegamento…</span></div>
 </header>
-<div class="demo" id="demo">Modalità demo: stampanti finte, niente viene stampato. Per quelle vere avvia <b>radar.py</b> sul computer collegato al Wi-Fi (doppio clic su <b>avvia</b>).</div>
+<div class="demo" id="demo">
+  <div id="demoTxt">Modalità demo: stampanti finte, niente viene stampato. Accendi <b>radar.py</b> (su Android: apri Termux e scrivi <b>radar</b>), poi tocca qui sotto.</div>
+  <a class="btn primary" id="goReal" href="http://127.0.0.1:8631/" style="margin-top:10px;width:100%">Apri la versione vera</a>
+</div>
 
 <main>
   <button class="shop" id="shopBtn" type="button">
@@ -407,8 +410,22 @@ async function init(){
   try{
     const j = await api("/api/ping"); API = true; $("#netDot").classList.add("on"); $("#netTxt").textContent = "Wi-Fi · " + j.me;
     if(j.phone){ $("#phoneBtn").hidden=false; $("#phoneUrl").textContent=j.phone; }
-  }catch{ API = false; $("#demo").style.display="block"; $("#netTxt").textContent = "demo"; }
+  }catch{ API = false; $("#demo").style.display="block"; $("#netTxt").textContent = "demo"; findLocalServer(); }
   shopSub();
+}
+
+/* Se questa pagina è aperta come file (o da altrove) e radar.py è acceso sul dispositivo,
+   passa da sola alla versione vera servita da radar.py. */
+function findLocalServer(){
+  if(location.host === "127.0.0.1:8631") return;   // siamo già sul server: è radar.py a essere spento
+  let tries = 0;
+  const probe = () => {
+    const img = new Image();
+    img.onload = () => { $("#demoTxt").textContent = "radar.py è acceso: apro la versione vera…"; location.href = "http://127.0.0.1:8631/"; };
+    img.onerror = () => { if(++tries < 100) setTimeout(probe, 3000); };
+    img.src = "http://127.0.0.1:8631/ping.png?" + Date.now();
+  };
+  probe();
 }
 
 /* ───────── griglia ───────── */

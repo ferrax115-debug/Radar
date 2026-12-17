@@ -560,6 +560,10 @@ def _path_arg(q):
     return None if p in (None, "null") else p
 
 
+PING_PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                         "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -602,6 +606,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     b = f.read()
                 extra = {"Set-Cookie": f"rk={KEY}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000"} if q.get("k") else {}
                 return self._send(200, b, "text/html; charset=utf-8", extra)
+            if u.path == "/ping.png":  # serve all'index.html aperto come file per capire che radar.py è acceso
+                return self._send(200, PING_PNG, "image/png")
             if u.path == "/api/ping":
                 return self._json({"ok": True, "me": local_ip(),
                                    "phone": f"http://{local_ip()}:{PORT}/?k={KEY}" if LAN and self._local_client() else None})
