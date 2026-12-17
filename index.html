@@ -2,146 +2,212 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
 <title>Radar Stampanti</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c232d; --line:#2a3340; --text:#e8edf3; --muted:#8b97a7;
-    --accent:#3ddc97; --accent2:#2bb3ff; --warn:#ffb84d; --bad:#ff5d6c; --r:18px;
+    --accent:#3ddc97; --accent2:#2bb3ff; --warn:#ffb84d; --bad:#ff5d6c; --rose:#f0a8b8; --r:18px;
   }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#16302a 0%,var(--bg) 60%);color:var(--text);min-height:100vh}
-  header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px}
-  .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;letter-spacing:.2px}
-  .brand svg{width:26px;height:26px}
-  .net{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#16302a 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh;line-height:1.35}
+  button{font:inherit}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(20px,env(safe-area-inset-left))}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;white-space:nowrap}
+  .brand svg{width:26px;height:26px;flex:none}
+  .net{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+  .net #netTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
   .dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
-  .demo{margin:0 28px 8px;padding:10px 14px;border:1px dashed var(--warn);color:var(--warn);border-radius:12px;font-size:13px;display:none}
-  main{max-width:1100px;margin:0 auto;padding:10px 24px 60px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .demo{margin:0 20px 8px;padding:10px 14px;border:1px dashed var(--warn);color:var(--warn);border-radius:12px;font-size:13px;display:none}
+  main{max-width:1100px;margin:0 auto;padding:6px 20px 140px}
+
+  /* Lisa Style */
+  .shop{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#2a1d22,#1c1a24 60%);border:1px solid #4a3340;border-radius:22px;padding:16px 18px;margin:4px 0 22px;cursor:pointer;transition:.18s;text-align:left;width:100%;color:var(--text)}
+  .shop:hover{border-color:var(--rose)}
+  .shop .logo{width:60px;height:60px;flex:none}
+  .shop .t{flex:1;min-width:0}
+  .shop .t b{display:block;font-size:20px;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic}
+  .shop .t small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shop .go{background:var(--rose);color:#2a1218;font-weight:700;border-radius:14px;padding:12px 18px;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;flex:none}
+  .shop .go svg{width:20px;height:20px}
 
   /* radar */
-  .hero{display:flex;flex-direction:column;align-items:center;gap:16px;margin:10px 0 30px}
-  .radar{position:relative;width:240px;height:240px;border-radius:50%;cursor:pointer;border:none;padding:0;
+  .hero{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 26px}
+  .radar{--s:230px;position:relative;width:var(--s);height:var(--s);border-radius:50%;cursor:pointer;border:none;padding:0;
     background:radial-gradient(circle,#0f2a22 0%,#0b1712 70%);box-shadow:0 0 0 1px #1f4a3b inset,0 20px 60px #0008;transition:transform .2s}
-  .radar:hover{transform:scale(1.03)}
-  .radar:active{transform:scale(.98)}
+  .radar:active{transform:scale(.97)}
   .ring{position:absolute;border:1px solid #1f4a3b;border-radius:50%;inset:var(--i)}
   .cross{position:absolute;background:#1f4a3b}
-  .sweep{position:absolute;inset:0;border-radius:50%;opacity:0;
-    background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,#3ddc9755 345deg,#3ddc97 360deg)}
+  .sweep{position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,#3ddc9755 345deg,#3ddc97 360deg)}
   .scanning .sweep{opacity:1;animation:spin 1.6s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .blip{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pop .5s ease-out}
+  .blip{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pop .5s ease-out both}
   @keyframes pop{from{transform:scale(3);opacity:0}}
-  .radar-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text);font-weight:700;font-size:16px;pointer-events:none;text-shadow:0 2px 8px #000}
+  .radar-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;pointer-events:none;text-shadow:0 2px 8px #000;color:var(--text)}
   .radar-label small{font-weight:400;color:var(--muted);font-size:12px;margin-top:4px}
   .scanning .radar-label{display:none}
   .status{color:var(--muted);font-size:14px;min-height:20px;text-align:center}
 
-  /* griglia stampanti */
+  /* griglia */
   .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
   .bar h2{margin:0;font-size:16px;font-weight:600;color:var(--muted)}
   .manual{display:flex;gap:8px}
-  input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;outline:none}
-  input:focus{border-color:var(--accent2)}
-  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+  input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;outline:none;min-width:0}
+  input:focus,select:focus{border-color:var(--accent2)}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;text-decoration:none}
   .btn:hover{border-color:var(--accent2)}
   .btn.primary{background:var(--accent);color:#06281b;border-color:transparent}
-  .btn.primary:hover{filter:brightness(1.08)}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn svg{width:18px;height:18px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:.18s;position:relative;animation:rise .4s ease-out both}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn svg{width:18px;height:18px;flex:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;transition:border-color .18s,transform .18s;position:relative}
+  .card.new{animation:rise .4s ease-out both}
   @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-  .card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px #0006}
-  .card .ico{width:78px;height:78px;margin-bottom:10px}
-  .card h3{margin:0 0 2px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card:hover{border-color:var(--accent)}
+  .card .ico{width:74px;height:74px;margin-bottom:8px}
+  .card h3{margin:0 0 2px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
   .card .sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pill{position:absolute;top:16px;right:16px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#3ddc9722;color:var(--accent)}
-  .pill.busy{background:#2bb3ff22;color:var(--accent2)}
-  .pill.stop,.pill.unk{background:#ff5d6c22;color:var(--bad)}
+  .card .q{position:absolute;top:48px;right:16px;font-size:12px;color:var(--accent2)}
+  .pill{position:absolute;top:14px;right:14px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#3ddc9722;color:var(--accent);white-space:nowrap}
+  .pill.busy{background:#2bb3ff22;color:var(--accent2);animation:blink 1.2s ease-in-out infinite}
+  .pill.stop{background:#ff5d6c22;color:var(--bad)}
   .pill.unk{background:#8b97a722;color:var(--muted)}
-  .minibars{display:flex;gap:4px;margin-top:12px;height:6px}
-  .minibars span{flex:1;border-radius:3px;background:#2a3340;overflow:hidden;position:relative}
-  .minibars i{position:absolute;left:0;top:0;bottom:0}
-  .empty{text-align:center;color:var(--muted);padding:40px 20px;border:1px dashed var(--line);border-radius:var(--r);font-size:14px;line-height:1.6}
+  @keyframes blink{50%{opacity:.55}}
+  .cardinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--muted);align-items:center}
+  .cardinks .mk{display:inline-flex;align-items:center;gap:4px}
+  .cardinks b{color:var(--text);font-weight:600}
+  .empty{text-align:center;color:var(--muted);padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);font-size:14px;line-height:1.6}
 
-  /* pannello dettaglio */
-  .scrim{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:.2s}
+  /* pallini inchiostro */
+  .inkdot{--l:100%;width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--ring,var(--c));
+    background:linear-gradient(to top,var(--c) var(--l),#3a4452 var(--l))}
+  .inkdot.k{--ring:#c9d1db}
+  .big .inkdot{width:26px;height:26px;border-width:3px}
+
+  /* pannelli laterali / modali */
+  .scrim{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:.2s;z-index:4}
   .scrim.on{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:24px}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:22px 20px calc(30px + env(safe-area-inset-bottom));z-index:5;overscroll-behavior:contain}
   .drawer.on{transform:none}
-  .drawer .top{display:flex;gap:16px;align-items:center;margin-bottom:18px}
-  .drawer .top .ico{width:72px;height:72px;flex:none}
-  .drawer h2{margin:0;font-size:20px}
-  .close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
-  .sec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-  .sec h4{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
-  .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px}
+  .top{display:flex;gap:14px;align-items:center;margin:0 34px 16px 0}
+  .top .ico{width:70px;height:70px;flex:none}
+  .top .ico img{width:100%;height:100%;object-fit:contain}
+  .top h2{margin:0;font-size:19px;word-break:break-word}
+  .top .m{color:var(--muted);font-size:13px}
+  .close{position:absolute;top:12px;right:12px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer;line-height:1;z-index:2}
+  .sec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .sec h4 span{text-transform:none;letter-spacing:0;font-weight:400}
+  .kv{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:7px 10px;font-size:14px}
   .kv span:nth-child(odd){color:var(--muted)}
-  .ink{display:flex;flex-direction:column;gap:10px}
-  .ink .row{display:grid;grid-template-columns:90px 1fr 42px;gap:10px;align-items:center;font-size:13px}
-  .ink .track{height:10px;background:#0d1117;border-radius:5px;overflow:hidden}
-  .ink .fill{height:100%;border-radius:5px;transition:width .8s ease-out}
-  .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;transition:.15s}
-  .drop.over,.drop:hover{border-color:var(--accent);color:var(--text);background:#3ddc970d}
-  .drop svg{width:34px;height:34px;display:block;margin:0 auto 8px;color:var(--accent)}
-  .file{display:none;margin-top:12px;font-size:14px;align-items:center;justify-content:space-between;gap:10px}
-  .file b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .stepper{display:flex;align-items:center;gap:6px}
-  .stepper button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:16px}
-  .stepper span{min-width:24px;text-align:center;font-weight:700}
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .actions .btn{justify-content:center}
-  .actions .wide{grid-column:1/-1}
+  .kv span{word-break:break-word}
   .warns{color:var(--warn);font-size:13px;margin-top:8px}
+  .inkrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+  .inkrow:first-of-type{border-top:none}
+  .inkrow .dots{display:flex;gap:6px;min-width:96px}
+  .inkrow .nm{flex:1;font-size:14px;min-width:0}
+  .inkrow .nm small{display:block;color:var(--muted);font-size:12px}
+  .inkrow .sheets{text-align:right;background:none;border:none;color:var(--text);cursor:pointer;padding:4px;font-size:16px;font-weight:700;white-space:nowrap}
+  .inkrow .sheets small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+  .inkrow .sheets.low{color:var(--warn)}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
 
-  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;transition:.25s;box-shadow:0 10px 30px #0008;z-index:9;max-width:90vw}
+  /* coda */
+  .jobrow{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  .jobrow:first-of-type{border-top:none}
+  .jobrow b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jobrow small{color:var(--muted);font-size:12px;grid-column:1}
+  .st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#8b97a722;color:var(--muted);white-space:nowrap}
+  .st.s5{background:#2bb3ff22;color:var(--accent2)} .st.s9{background:#3ddc9722;color:var(--accent)} .st.s6,.st.s8{background:#ff5d6c22;color:var(--bad)}
+  .prog{grid-column:1/-1;height:5px;background:#0d1117;border-radius:3px;overflow:hidden;position:relative}
+  .prog i{position:absolute;top:0;bottom:0;left:0;background:var(--accent2);border-radius:3px;transition:width .5s}
+  .prog.ind i{width:35%;animation:indet 1.2s ease-in-out infinite}
+  @keyframes indet{from{left:-35%}to{left:100%}}
+  .mini{background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:5px 10px;cursor:pointer;font-size:12px}
+  .mini:hover{color:var(--bad);border-color:var(--bad)}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* file + anteprima */
+  .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;transition:.15s}
+  .drop.over,.drop:hover{border-color:var(--accent);color:var(--text);background:#3ddc970d}
+  .drop svg{width:32px;height:32px;display:block;margin:0 auto 8px;color:var(--accent)}
+  .preview{display:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1117}
+  .preview .pv{background:#fff;display:flex;align-items:center;justify-content:center;height:240px;overflow:hidden}
+  .preview .pv img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 2px 10px #0003}
+  .preview .pv pre{margin:0;padding:14px;color:#222;font-size:12px;width:100%;height:100%;overflow:hidden;white-space:pre-wrap;text-align:left;background:#fff}
+  .preview .pv .ph{color:#6b7480;text-align:center;font-size:14px}
+  .preview .pv .ph svg{width:54px;height:54px;display:block;margin:0 auto 6px}
+  .preview .meta{display:flex;align-items:center;gap:10px;padding:10px 12px}
+  .preview .meta div{flex:1;min-width:0}
+  .preview .meta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .preview .meta small{color:var(--muted);font-size:12px}
+  .row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:18px}
+  .stepper span{min-width:24px;text-align:center;font-weight:700}
+  .need{font-size:12px;color:var(--muted);margin-top:8px}
+  .need.low{color:var(--warn)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .wide{grid-column:1/-1}
+  .fav{color:var(--rose)}
+
+  .modal{position:fixed;left:50%;top:50%;width:min(480px,94vw);max-height:90vh;overflow-y:auto;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:.22s;
+    background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 20px;z-index:6;overscroll-behavior:contain}
+  .modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+  .modal.rose{background:linear-gradient(180deg,#24191e,var(--panel) 140px);border-color:#4a3340}
+  .modal .head{display:flex;gap:14px;align-items:center;margin:0 34px 16px 0}
+  .modal .head .logo{width:54px;height:54px;flex:none}
+  .modal h2{margin:0;font-size:21px}
+  .serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;display:block;margin:14px 0 6px}
+  .modal select{width:100%}
+  .bigprint{width:100%;margin-top:16px;padding:16px;font-size:17px;background:var(--rose);color:#2a1218;border:none}
+  .photo{display:flex;justify-content:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;height:150px}
+  .photo img,.photo svg{height:100%;max-width:100%;object-fit:contain}
+  details summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
+  .tech{font-size:12px;font-family:ui-monospace,Menlo,monospace;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:8px}
+  .tech span:nth-child(odd){color:var(--muted)}
+  .tech span{word-break:break-all}
+  .link{word-break:break-all;background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:13px;margin:10px 0}
+
+  /* lavori inviati */
+  body.layer .jobs{z-index:3}
+  .jobs{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:7;width:min(350px,calc(100vw - 32px))}
+  .job{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:48px 1fr auto;gap:6px 12px;align-items:center;box-shadow:0 14px 34px #0009;animation:rise .3s ease-out}
+  .job.done{border-color:var(--accent)} .job.fail{border-color:var(--bad)}
+  .job .ico{width:48px;height:48px}
+  .job .tx{min-width:0}
+  .job b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job .js{font-size:13px;font-weight:600;margin-top:2px;color:var(--muted)}
+  .job .js.s5{color:var(--accent2)} .job.done .js{color:var(--accent)} .job.fail .js{color:var(--bad)}
+
+  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;transition:.25s;box-shadow:0 10px 30px #0008;z-index:9;max-width:92vw;pointer-events:none}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast.ok{border-color:var(--accent)} .toast.err{border-color:var(--bad)}
   .spin{width:16px;height:16px;border:2px solid #fff4;border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
 
-  /* negozio Lisa Style */
-  .shop{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#2a1d22,#1c1a24 60%);border:1px solid #4a3340;border-radius:22px;padding:16px 20px;margin:4px 0 26px;cursor:pointer;transition:.18s;text-align:left;width:100%;color:var(--text);font:inherit}
-  .shop:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 14px 34px #0007}
-  .shop .logo{width:64px;height:64px;flex:none}
-  .shop .t{flex:1;min-width:0}
-  .shop .t b{display:block;font-size:18px;font-family:Georgia,"Times New Roman",serif;letter-spacing:.5px}
-  .shop .t small{color:var(--muted);font-size:13px}
-  .shop .go{background:var(--rose);color:#2a1218;font-weight:700;border-radius:14px;padding:12px 18px;display:flex;gap:8px;align-items:center;white-space:nowrap}
-  .shop .go svg{width:20px;height:20px}
-  :root{--rose:#f0a8b8}
-  .modal{position:fixed;left:50%;top:50%;width:min(460px,94vw);max-height:92vh;overflow-y:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:.22s;
-    background:linear-gradient(180deg,#24191e,var(--panel) 140px);border:1px solid #4a3340;border-radius:24px;padding:24px;z-index:5}
-  .modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
-  .modal .head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
-  .modal .head .logo{width:56px;height:56px}
-  .modal h2{margin:0;font-family:Georgia,serif;font-size:22px}
-  .modal label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;display:block;margin:14px 0 6px}
-  .modal select{width:100%}
-  .bigprint{width:100%;justify-content:center;margin-top:18px;padding:16px;font-size:17px;background:var(--rose);color:#2a1218;border:none}
-  .bigprint:hover{filter:brightness(1.07)}
-  .fav{color:var(--rose)}
-
-  /* coda di stampa */
-  .jobs{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:8;width:min(340px,92vw)}
-  .job{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;box-shadow:0 14px 34px #0009;animation:rise .3s ease-out}
-  .job.done{border-color:var(--accent)} .job.fail{border-color:var(--bad)}
-  .job .ico{width:52px;height:52px}
-  .job b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .job small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .job .st{font-size:13px;font-weight:600;color:var(--accent2);margin-top:2px}
-  .job.done .st{color:var(--accent)} .job.fail .st{color:var(--bad)}
-  .job .prog{grid-column:1/-1;height:4px;background:#0d1117;border-radius:2px;overflow:hidden;position:relative}
-  .job .prog i{position:absolute;top:0;bottom:0;width:35%;background:var(--accent2);border-radius:2px;animation:indet 1.2s ease-in-out infinite}
-  .job.done .prog i{width:100%;left:0;animation:none;background:var(--accent)}
-  .job.fail .prog i{width:100%;left:0;animation:none;background:var(--bad)}
-  .job .x{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12px}
-  .job .x:hover{color:var(--bad);border-color:var(--bad)}
-  @keyframes indet{from{left:-35%}to{left:100%}}
-  .pill.busy{animation:blink 1.2s ease-in-out infinite}
-  @keyframes blink{50%{opacity:.55}}
+  @media (max-width:600px){
+    header{padding:12px 16px}
+    .brand{font-size:16px}
+    main{padding:4px 14px 150px}
+    .demo{margin:0 14px 8px}
+    .shop{flex-wrap:wrap;padding:14px;gap:12px}
+    .shop .logo{width:52px;height:52px}
+    .shop .go{width:100%;padding:14px}
+    .radar{--s:200px}
+    .manual{width:100%}
+    .manual input{flex:1}
+    .grid{grid-template-columns:1fr}
+    .modal{top:auto;bottom:0;left:0;width:100%;max-height:92vh;border-radius:22px 22px 0 0;transform:translateY(100%);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+    .modal.on{transform:none}
+    .jobs{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom))}
+    .preview .pv{height:200px}
+  }
 </style>
 </head>
 <body>
@@ -150,24 +216,21 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 5"/></svg>
     Radar Stampanti
   </div>
-  <div class="net"><span class="dot" id="netDot"></span><span id="netTxt">collegamento…</span></div>
+  <div class="net"><button class="chip" id="phoneBtn" hidden>📱 Telefono</button><span class="dot" id="netDot"></span><span id="netTxt">collegamento…</span></div>
 </header>
-<div class="demo" id="demo">Modalità demo: stai vedendo stampanti finte. Per quelle vere avvia <b>radar.py</b> sul computer collegato al Wi-Fi (doppio clic su <b>avvia</b>).</div>
+<div class="demo" id="demo">Modalità demo: stampanti finte, niente viene stampato. Per quelle vere avvia <b>radar.py</b> sul computer collegato al Wi-Fi (doppio clic su <b>avvia</b>).</div>
 
 <main>
   <button class="shop" id="shopBtn" type="button">
-    <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lsa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d0"/><stop offset=".55" stop-color="#e8a0b4"/><stop offset="1" stop-color="#c98a6b"/></linearGradient></defs>
-      <circle cx="32" cy="32" r="30" fill="#1a1216" stroke="url(#lsa)" stroke-width="2.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="url(#lsa)" stroke-width=".8" opacity=".6"/>
-      <text x="32" y="40" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="22" fill="url(#lsa)">LS</text>
-      <text x="32" y="51" text-anchor="middle" font-family="Georgia,serif" font-size="5.2" letter-spacing="1.4" fill="#e8a0b4">STYLE</text></svg>
-    <span class="t"><b>Lisa Style</b><small id="shopSub">Stampa rapida del negozio · scegli la stampante</small></span>
+    <span class="logo" data-logo></span>
+    <span class="t"><b>Lisa Style</b><small id="shopSub">Stampa rapida del negozio</small></span>
     <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Stampa rapida</span>
   </button>
 
   <section class="hero">
     <button class="radar" id="radar" aria-label="Cerca stampanti">
-      <div class="ring" style="--i:0"></div><div class="ring" style="--i:30px"></div>
-      <div class="ring" style="--i:60px"></div><div class="ring" style="--i:90px"></div>
+      <div class="ring" style="--i:0"></div><div class="ring" style="--i:13%"></div>
+      <div class="ring" style="--i:26%"></div><div class="ring" style="--i:39%"></div>
       <div class="cross" style="left:50%;top:0;bottom:0;width:1px"></div>
       <div class="cross" style="top:50%;left:0;right:0;height:1px"></div>
       <div class="sweep"></div>
@@ -180,302 +243,525 @@
   <div class="bar">
     <h2 id="count">Nessuna scansione ancora</h2>
     <form class="manual" id="manual">
-      <input id="manualIp" placeholder="Aggiungi per IP, es. 192.168.1.50" size="26" inputmode="decimal">
+      <input id="manualIp" placeholder="IP, es. 192.168.1.50" inputmode="decimal" autocomplete="off">
       <button class="btn" type="submit">Aggiungi</button>
     </form>
   </div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">Premi il radar per cercare le stampanti sulla rete.<br>
-    <small>La stampante deve essere accesa e sulla stessa rete Wi-Fi di questo computer.</small></div>
+    <small>La stampante deve essere accesa e sulla stessa rete Wi-Fi.</small></div>
 </main>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-hidden="true">
-  <button class="close" id="close" aria-label="Chiudi">×</button>
-  <div class="top"><div class="ico" id="dIco"></div><div><h2 id="dName"></h2><div class="sub" id="dModel" style="color:var(--muted);font-size:14px"></div></div></div>
 
-  <div class="sec"><h4>Stato</h4><div class="kv" id="dInfo"></div><div class="warns" id="dWarn"></div></div>
-  <div class="sec" id="inkSec"><h4>Inchiostro / Toner</h4><div class="ink" id="dInk"></div></div>
+<!-- dettaglio stampante -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="close" data-close aria-label="Chiudi">×</button>
+  <div class="top"><div class="ico" id="dIco"></div><div style="min-width:0"><h2 id="dName"></h2><div class="m" id="dModel"></div></div></div>
+
+  <div class="sec"><h4>Stato <span id="dLive"></span></h4><div class="kv" id="dInfo"></div><div class="warns" id="dWarn"></div></div>
+  <div class="sec" id="inkSec"><h4>Inchiostro <span>tocca i fogli per correggere</span></h4><div id="dInk"></div>
+    <div class="note">Fogli rimasti = stima dal livello letto dalla stampante e dalla resa della cartuccia.</div></div>
+  <div class="sec"><h4>Coda di stampa <span id="qCount"></span></h4><div id="dQueue"></div></div>
 
   <div class="sec">
     <h4>Stampa</h4>
-    <label class="drop" id="drop">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      Trascina qui un file o <u>sfoglia</u><br><small>PDF, JPG, PNG, TXT</small>
-      <input type="file" id="fileIn" hidden accept=".pdf,.jpg,.jpeg,.png,.txt,.pwg,.urf,application/pdf,image/*,text/plain">
-    </label>
-    <div class="file" id="fileRow"><b id="fileName"></b>
-      <div class="stepper"><button type="button" id="minus">−</button><span id="copies">1</span><button type="button" id="plus">+</button><small style="color:var(--muted)">copie</small></div>
-    </div>
+    <div data-picker="d"></div>
     <div class="actions">
       <button class="btn primary wide" id="printBtn" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Stampa</button>
       <button class="btn" id="testBtn">Pagina di prova</button>
-      <button class="btn" id="webBtn">Pannello web</button>
-      <button class="btn" id="refreshBtn">Aggiorna stato</button>
+      <button class="btn" id="panelBtn">Pannello stampante</button>
+      <button class="btn" id="refreshBtn">Aggiorna</button>
       <button class="btn fav" id="favBtn">☆ Lisa Style</button>
     </div>
   </div>
 </aside>
-<div class="modal" id="quick" role="dialog" aria-label="Stampa rapida Lisa Style">
-  <button class="close" id="qClose" aria-label="Chiudi">×</button>
-  <div class="head"><svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lsb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d0"/><stop offset=".55" stop-color="#e8a0b4"/><stop offset="1" stop-color="#c98a6b"/></linearGradient></defs>
-      <circle cx="32" cy="32" r="30" fill="#1a1216" stroke="url(#lsb)" stroke-width="2.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="url(#lsb)" stroke-width=".8" opacity=".6"/>
-      <text x="32" y="40" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="22" fill="url(#lsb)">LS</text>
-      <text x="32" y="51" text-anchor="middle" font-family="Georgia,serif" font-size="5.2" letter-spacing="1.4" fill="#e8a0b4">STYLE</text></svg><div><h2>Lisa Style</h2><small style="color:var(--muted)">Stampa rapida</small></div></div>
+
+<!-- pannello della stampante -->
+<div class="modal" id="panel" role="dialog" aria-label="Pannello stampante">
+  <button class="close" data-close aria-label="Chiudi">×</button>
+  <div class="head"><div style="min-width:0"><h2 id="pName">Pannello</h2><div class="muted" id="pSub"></div></div></div>
+  <div id="pBody"><div class="muted">Leggo i dati dalla stampante…</div></div>
+</div>
+
+<!-- Lisa Style -->
+<div class="modal rose" id="quick" role="dialog" aria-label="Stampa rapida Lisa Style">
+  <button class="close" data-close aria-label="Chiudi">×</button>
+  <div class="head"><span class="logo" data-logo></span><div><h2 class="serif">Lisa Style</h2><div class="muted">Stampa rapida</div></div></div>
   <label class="lbl" for="qPrinter">Stampante del negozio</label>
   <select id="qPrinter"></select>
   <div id="qHint" class="warns"></div>
   <label class="lbl">Cosa stampi</label>
-  <label class="drop" id="qDrop">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--rose)"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-    <span id="qFileTxt">Trascina qui il file o <u>sfoglia</u></span><br><small>PDF, JPG, PNG, TXT</small>
-    <input type="file" id="qFile" hidden accept=".pdf,.jpg,.jpeg,.png,.txt,application/pdf,image/*,text/plain">
-  </label>
-  <div class="file" style="display:flex"><span style="color:var(--muted);font-size:14px">Copie</span>
-    <div class="stepper"><button type="button" id="qMinus">−</button><span id="qCopies">1</span><button type="button" id="qPlus">+</button></div></div>
+  <div data-picker="q"></div>
   <button class="btn bigprint" id="qGo" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>STAMPA</button>
 </div>
+
+<!-- telefono -->
+<div class="modal" id="phone" role="dialog" aria-label="Apri sul telefono">
+  <button class="close" data-close aria-label="Chiudi">×</button>
+  <div class="head"><h2>📱 Usalo dal telefono</h2></div>
+  <div class="muted">Telefono sullo stesso Wi-Fi, computer con radar.py acceso. Apri questo link sul telefono (mandatelo su WhatsApp):</div>
+  <div class="link" id="phoneUrl"></div>
+  <button class="btn primary" id="copyUrl" style="width:100%">Copia link</button>
+  <div class="note">Il link contiene una chiave segreta: senza, dalla rete non si entra.</div>
+</div>
+
 <div class="jobs" id="jobs"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-let API = false, printers = [], current = null, file = null, copies = 1;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let API = false, printers = [], current = null;
 
+/* ───────── dati demo (solo se radar.py è spento) ───────── */
 const DEMO = [
-  {ip:"192.168.1.34",name:"HP ENVY 6000 series",model:"HP ENVY 6000 series",location:"Studio",state:"pronta",ipp:true,raw:true,path:"ipp/print",color:true,jobs:0,reasons:[],
-   inks:[{name:"Nero",level:62,color:"#000000"},{name:"Tricromia",level:18,color:"#00FFFF#FF00FF#FFFF00"}],admin:"http://192.168.1.34/"},
-  {ip:"192.168.1.51",name:"Brother HL-L2350DW",model:"Brother HL-L2350DW series",location:"",state:"ferma",ipp:true,raw:true,path:"ipp/print",color:false,jobs:1,reasons:["media-empty-error"],
-   inks:[{name:"Toner nero",level:41,color:"#000000"}],admin:"http://192.168.1.51/"}];
+  {ip:"192.168.1.34",name:"HP ENVY 6000 series",model:"HP ENVY 6000 series",location:"Negozio",state:"in stampa",ipp:true,raw:true,path:"ipp/print",color:true,reasons:[],
+   inks:[{name:"Nero",level:62,color:"#000000",type:"ink-cartridge"},{name:"Tricromia",level:18,color:"#00FFFF#FF00FF#FFFF00",type:"ink-cartridge"}],
+   jobs:[{id:118,name:"listino-saldi.pdf",state:5,user:"Lisa",pages:2,total:4,created_ago:20},{id:119,name:"etichette.png",state:3,user:"Lisa",pages:0,total:1,created_ago:8}],
+   done:[{id:117,name:"scontrino.pdf",state:9,user:"Lisa",pages:1,total:1,completed_ago:600}],admin:"http://192.168.1.34/"},
+  {ip:"192.168.1.51",name:"Brother HL-L2350DW",model:"Brother HL-L2350DW series",location:"",state:"ferma",ipp:true,raw:true,path:"ipp/print",color:false,reasons:["media-empty-error"],
+   inks:[{name:"Toner nero",level:41,color:"#000000",type:"toner-cartridge"}],jobs:[],done:[],admin:"http://192.168.1.51/"}];
 
+/* ───────── testi ───────── */
 const REASONS = {"media-empty":"Carta finita","media-jam":"Carta inceppata","toner-low":"Toner quasi finito","toner-empty":"Toner finito",
   "marker-supply-low":"Inchiostro quasi finito","marker-supply-empty":"Inchiostro finito","door-open":"Sportello aperto","cover-open":"Coperchio aperto",
-  "paused":"In pausa","offline":"Offline","input-tray-missing":"Vassoio mancante","media-needed":"Serve carta","spool-area-full":"Memoria piena"};
-const reasonIt = r => { const k = r.replace(/-(report|warning|error)$/,""); return REASONS[k] || r; };
+  "paused":"In pausa","offline":"Offline","input-tray-missing":"Vassoio mancante","media-needed":"Serve carta","spool-area-full":"Memoria piena",
+  "job-canceled-by-user":"annullato","job-hold-until-specified":"in attesa","document-format-error":"formato non supportato","aborted-by-system":"fermato dalla stampante"};
+const reasonIt = r => { const k = r.replace(/-(report|warning|error)$/,""); return REASONS[k] || REASONS[r] || r; };
+const BORING = /^(job-printing|job-incoming|job-queued|job-completed-successfully|processing-to-stop-point|job-data-insufficient)$/;
+const JOBST = {3:"In coda",4:"In attesa",5:"Sta stampando",6:"Fermo",7:"Annullato",8:"Interrotto",9:"Stampato"};
+const pillCls = s => s==="pronta"?"":s==="in stampa"?"busy":s==="ferma"?"stop":"unk";
+const pillTxt = s => s==="in stampa" ? "Sta stampando" : s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
+const ago = s => s==null ? "" : s<60 ? "adesso" : s<3600 ? `${Math.round(s/60)} min fa` : s<86400 ? `${Math.round(s/3600)} h fa` : `${Math.round(s/86400)} g fa`;
+const fmtSize = b => b<1024 ? b+" B" : b<1048576 ? (b/1024).toFixed(0)+" KB" : (b/1048576).toFixed(1)+" MB";
+
+/* ───────── icone ───────── */
+const LOGO = id => `<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="ls${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c6d0"/><stop offset=".55" stop-color="#e8a0b4"/><stop offset="1" stop-color="#c98a6b"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="30" fill="#1a1216" stroke="url(#ls${id})" stroke-width="2.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="url(#ls${id})" stroke-width=".8" opacity=".6"/>
+  <path d="M22 41c3-1 4-5 5-11s3-11 6-11c2 0 2 3-1 6s-7 9-8 13m0 0c3 0 6 1 9 1" fill="none" stroke="url(#ls${id})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 25c-2-2-7-1-7 2 0 4 8 4 8 8 0 4-7 5-10 2" fill="none" stroke="url(#ls${id})" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+document.querySelectorAll("[data-logo]").forEach((el,i)=>el.innerHTML = LOGO(i));
 
 function printerIcon(color, state){
-  const led = state==="pronta"?"#3ddc97":state==="in stampa"?"#2bb3ff":state==="ferma"?"#ff5d6c":"#8b97a7";
+  const printing = state==="in stampa";
+  const led = state==="pronta"?"#3ddc97":printing?"#2bb3ff":state==="ferma"?"#ff5d6c":"#8b97a7";
   const stripe = color ? `<rect x="22" y="58" width="9" height="4" rx="1" fill="#00c2ff"/><rect x="33" y="58" width="9" height="4" rx="1" fill="#ff3ea5"/><rect x="44" y="58" width="9" height="4" rx="1" fill="#ffd400"/>`
                        : `<rect x="22" y="58" width="31" height="4" rx="1" fill="#3a4452"/>`;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef4"/><stop offset="1" stop-color="#b9c3cf"/></linearGradient></defs>
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">
     <rect x="28" y="10" width="44" height="30" rx="3" fill="#fff" stroke="#cfd7e1"/>
     <path d="M34 18h32M34 24h26M34 30h20" stroke="#c7d0db" stroke-width="2.5" stroke-linecap="round"/>
-    <rect x="10" y="34" width="80" height="38" rx="9" fill="url(#b)"/>
-    <rect x="10" y="34" width="80" height="10" rx="9" fill="#fff" opacity=".45"/>
+    <rect x="10" y="34" width="80" height="38" rx="9" fill="#d3dae3"/><rect x="10" y="34" width="80" height="10" rx="9" fill="#eef2f6"/>
     ${stripe}
-    <circle cx="76" cy="50" r="4" fill="${led}"><animate attributeName="opacity" values="1;.35;1" dur="${state==="in stampa"?".8s":"2.4s"}" repeatCount="indefinite"/></circle>
+    <circle cx="76" cy="50" r="4" fill="${led}">${printing?`<animate attributeName="opacity" values="1;.3;1" dur=".8s" repeatCount="indefinite"/>`:""}</circle>
     <rect x="66" y="58" width="16" height="4" rx="2" fill="#8592a3"/>
-    <g>${state==="in stampa"?`<animateTransform attributeName="transform" type="translate" values="0 -16;0 0;0 0" keyTimes="0;.75;1" dur="1.4s" repeatCount="indefinite"/>`:""}
+    <g>${printing?`<animateTransform attributeName="transform" type="translate" values="0 -16;0 0;0 0" keyTimes="0;.75;1" dur="1.4s" repeatCount="indefinite"/>`:""}
       <rect x="22" y="66" width="56" height="20" rx="2" fill="#fff" stroke="#cfd7e1"/>
-      ${state==="in stampa"?`<path d="M30 72h40M30 77h30" stroke="#c7d0db" stroke-width="2" stroke-linecap="round"/>`:""}</g>
+      ${printing?`<path d="M30 72h40M30 77h30" stroke="#c7d0db" stroke-width="2" stroke-linecap="round"/>`:""}</g>
     <rect x="18" y="64" width="64" height="5" rx="2" fill="#2d3642"/>
   </svg>`;
 }
 
-const pillCls = s => s==="pronta"?"":s==="in stampa"?"busy":s==="ferma"?"stop":"unk";
-const pillTxt = s => s==="in stampa" ? "Sta stampando" : s ? s[0].toUpperCase()+s.slice(1) : "Solo RAW";
-const eff = p => p._printing ? "in stampa" : p.state;
-const inkColor = c => { const m = (c||"").match(/#[0-9a-f]{6}/gi) || ["#888888"]; return m.length>1 ? `linear-gradient(90deg,${m.join(",")})` : (m[0].toLowerCase()==="#000000"?"#3b4451":m[0]); };
+/* ───────── inchiostro: pallini + fogli rimasti ───────── */
+function inkColors(k){
+  const hex = (k.color||"").match(/#[0-9a-f]{6}/gi);
+  if(hex && hex.length) return hex;
+  const n = (k.name||"").toLowerCase();
+  if(/tri|colou?r|cmy/.test(n)) return ["#00FFFF","#FF00FF","#FFFF00"];
+  if(/cyan|ciano/.test(n)) return ["#00FFFF"]; if(/magenta/.test(n)) return ["#FF00FF"]; if(/yellow|giallo/.test(n)) return ["#FFFF00"];
+  return ["#000000"];
+}
+const isBlack = c => /^#(0{6}|1{6}|2{6}|3{6})$/i.test(c);
+function dots(k){
+  const lv = k.level>=0 ? Math.min(100,k.level) : 100;
+  return inkColors(k).map(c=>`<i class="inkdot ${isBlack(c)?"k":""}" style="--c:${isBlack(c)?"#05070a":c};--l:${lv}%"></i>`).join("");
+}
+function defYield(k){
+  const t = (k.type||"").toLowerCase(), col = inkColors(k).some(c=>!isBlack(c));
+  if(t.includes("toner")) return col ? 1000 : 1200;
+  if(t==="ink" || /bottle|tank/.test(t)) return col ? 6000 : 4500;   // serbatoi tipo EcoTank
+  return col ? 165 : 200;                                            // cartucce standard
+}
+const yKey = (p,k) => `radar.resa:${p.ip}:${k.name}`;
+const getYield = (p,k) => +localStorage.getItem(yKey(p,k)) || defYield(k);
+function sheets(p,k){
+  if(k.level>=0) return {n:Math.round(k.level/100*getYield(p,k)), low:k.level<15};
+  if(k.level===-3) return {txt:"c'è ancora"};
+  return {txt:"non letto"};
+}
+const sheetsTxt = s => s.txt ? s.txt : `≈ ${s.n}`;
+function minSheets(p){ const v=(p?.inks||[]).map(k=>sheets(p,k)).filter(s=>s.n!=null).map(s=>s.n); return v.length?Math.min(...v):null; }
 
-function toast(msg, kind=""){ const t=$("#toast"); t.textContent=msg; t.className="toast on "+kind; clearTimeout(t._h); t._h=setTimeout(()=>t.className="toast",3600); }
-
+/* ───────── API ───────── */
 async function api(path, opts){
   const r = await fetch(path, opts); const j = await r.json().catch(()=>({error:"risposta non valida"}));
   if(!r.ok || j.error) throw new Error(j.error || ("HTTP "+r.status)); return j;
 }
+const q = p => `ip=${encodeURIComponent(p.ip)}&path=${p.ipp?encodeURIComponent(p.path??""):"null"}`;
+function toast(msg, kind=""){ const t=$("#toast"); t.textContent=msg; t.className="toast on "+kind; clearTimeout(t._h); t._h=setTimeout(()=>t.className="toast",3800); }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
 
 async function init(){
-  try{ const j = await api("/api/ping"); API = true; $("#netDot").classList.add("on"); $("#netTxt").textContent = "Wi-Fi · " + j.me; }
-  catch{ API = false; $("#demo").style.display="block"; $("#netTxt").textContent = "demo (server spento)"; }
+  try{
+    const j = await api("/api/ping"); API = true; $("#netDot").classList.add("on"); $("#netTxt").textContent = "Wi-Fi · " + j.me;
+    if(j.phone){ $("#phoneBtn").hidden=false; $("#phoneUrl").textContent=j.phone; }
+  }catch{ API = false; $("#demo").style.display="block"; $("#netTxt").textContent = "demo"; }
+  shopSub();
 }
 
-function render(){
+/* ───────── griglia ───────── */
+function render(anim){
   const g = $("#grid"); g.innerHTML = "";
   $("#empty").style.display = printers.length ? "none" : "block";
   $("#count").textContent = printers.length ? `${printers.length} stampant${printers.length>1?"i":"e"} trovat${printers.length>1?"e":"a"}` : "Nessuna stampante";
   printers.forEach((p,i)=>{
-    const c = document.createElement("div"); c.className="card"; c.style.animationDelay = (i*70)+"ms"; c.tabIndex=0;
-    const bars = (p.inks||[]).map(k=>`<span><i style="width:${Math.max(0,k.level)}%;background:${inkColor(k.color)}"></i></span>`).join("");
-    c.innerHTML = `<span class="pill ${pillCls(eff(p))}">${pillTxt(eff(p))}</span><div class="ico">${printerIcon(p.color,eff(p))}</div>
-      <h3></h3><div class="sub"></div>${bars?`<div class="minibars">${bars}</div>`:""}`;
-    c.querySelector("h3").textContent = p.name; c.querySelector(".sub").textContent = `${p.ip}${p.location?" · "+p.location:""}`;
-    c.onclick = () => open(p); c.onkeydown = e => { if(e.key==="Enter") open(p); };
+    const c = document.createElement("div"); c.className="card"+(anim?" new":""); c.style.animationDelay=(i*70)+"ms"; c.tabIndex=0;
+    const inks = (p.inks||[]).map(k=>`<span class="mk">${dots(k)} <b>${sheetsTxt(sheets(p,k))}</b></span>`).join("");
+    const nq = (p.jobs||[]).length;
+    c.innerHTML = `<span class="pill ${pillCls(p.state)}">${pillTxt(p.state)}</span>${nq?`<span class="q">${nq} in coda</span>`:""}
+      <div class="ico">${printerIcon(p.color,p.state)}</div><h3>${esc(p.name)}</h3><div class="sub">${esc(p.ip)}${p.location?" · "+esc(p.location):""}</div>
+      ${inks?`<div class="cardinks">${inks}<span>fogli</span></div>`:""}`;
+    c.onclick = () => openPrinter(p); c.onkeydown = e => { if(e.key==="Enter") openPrinter(p); };
     g.appendChild(c);
   });
 }
-
 function blips(n){
-  const b=$("#blips"); b.innerHTML="";
-  for(let i=0;i<n;i++){ const a=Math.random()*6.28, r=30+Math.random()*80; const d=document.createElement("div"); d.className="blip";
-    d.style.left=(120+Math.cos(a)*r)+"px"; d.style.top=(120+Math.sin(a)*r)+"px"; d.style.animationDelay=(i*.15)+"s"; b.appendChild(d); }
+  const b=$("#blips"); b.innerHTML=""; const s=$("#radar").offsetWidth/2;
+  for(let i=0;i<n;i++){ const a=Math.random()*6.28, r=s*(.25+Math.random()*.6); const d=document.createElement("div"); d.className="blip";
+    d.style.left=(s+Math.cos(a)*r)+"px"; d.style.top=(s+Math.sin(a)*r)+"px"; d.style.animationDelay=(i*.15)+"s"; b.appendChild(d); }
 }
-
 async function scan(){
   const R=$("#radar"); if(R.classList.contains("scanning")) return;
   R.classList.add("scanning"); $("#blips").innerHTML=""; $("#status").textContent="Scansione della rete in corso…";
   try{
     let res;
     if(API) res = await api("/api/scan");
-    else { await new Promise(r=>setTimeout(r,2200)); res = {printers:DEMO, subnet:"192.168.1.0/24"}; }
-    const manual = printers.filter(p=>p._manual && !res.printers.some(q=>q.ip===p.ip));
+    else { await sleep(2000); res = {printers:structuredClone(DEMO), subnet:"192.168.1.0/24"}; }
+    const manual = printers.filter(p=>p._manual && !res.printers.some(x=>x.ip===p.ip));
     printers = [...res.printers, ...manual];
     $("#status").textContent = res.printers.length ? `Rete ${res.subnet} scansionata` : `Nessuna stampante su ${res.subnet}. È accesa? È sullo stesso Wi-Fi?`;
-    blips(res.printers.length); render();
+    blips(res.printers.length); render(true); pollAll();
   }catch(e){ $("#status").textContent = "Errore: "+e.message; }
   R.classList.remove("scanning");
 }
 
-function open(p){
-  current = p; file=null; copies=1; $("#copies").textContent=1; $("#fileRow").style.display="none"; $("#printBtn").disabled=true;
-  $("#dIco").innerHTML = printerIcon(p.color,eff(p)); favLabel(); $("#dName").textContent = p.name; $("#dModel").textContent = p.model && p.model!==p.name ? p.model : "";
-  const info = [["IP",p.ip],["Stato",pillTxt(eff(p))],["Posizione",p.location||"—"],["Colore",p.ipp?(p.color?"Sì":"Solo bianco e nero"):"—"],
-    ["Coda",p.ipp?`${p.jobs||0} lavori`:"—"],["Protocollo",[p.ipp&&"IPP",p.raw&&"RAW 9100"].filter(Boolean).join(" + ")||"—"]];
-  $("#dInfo").innerHTML = ""; info.forEach(([k,v])=>{ const a=document.createElement("span"),b=document.createElement("span"); a.textContent=k; b.textContent=v; $("#dInfo").append(a,b); });
+/* ───────── stato reale: lettura periodica dalla stampante ───────── */
+let polling = false;
+async function pollAll(){
+  if(!API || polling || document.hidden) return;
+  polling = true;
+  await Promise.all(printers.filter(p=>p.ipp).map(async p=>{
+    try{ const s = await api(`/api/status?${q(p)}`); Object.assign(p, s, {_live:Date.now()}); }
+    catch{ p._live = 0; }
+  }));
+  polling = false;
+  render(false); await updateTray();
+  if(current && $("#drawer").classList.contains("on")) fillLive(printers.find(x=>x.ip===current.ip) || current);
+}
+setInterval(pollAll, 3000);
+document.addEventListener("visibilitychange", pollAll);
+
+/* ───────── dettaglio ───────── */
+function openPrinter(p){ current = p; fillLive(p); renderPickers(); favLabel(); openLayer("#drawer"); }
+function fillLive(p){
+  current = p;
+  $("#dIco").innerHTML = printerIcon(p.color,p.state);
+  $("#dName").textContent = p.name; $("#dModel").textContent = p.model && p.model!==p.name ? p.model : p.ip;
+  $("#dLive").textContent = !API ? "demo" : !p.ipp ? "" : p._live ? "● dal vivo" : "non risponde";
+  $("#dLive").style.color = p._live ? "var(--accent)" : "";
+  const info = [["Stato",pillTxt(p.state)],["IP",p.ip],["Posizione",p.location||"—"],["Colore",p.ipp?(p.color?"Sì":"Solo bianco e nero"):"—"],
+    ["Protocollo",[p.ipp&&"IPP",p.raw&&"RAW 9100"].filter(Boolean).join(" + ")||"—"]];
+  $("#dInfo").innerHTML = info.map(([k,v])=>`<span>${esc(k)}</span><span>${esc(v)}</span>`).join("");
   $("#dWarn").textContent = (p.reasons||[]).map(reasonIt).join(" · ") || (p.message||"");
   const inks = p.inks||[]; $("#inkSec").style.display = inks.length?"block":"none";
-  $("#dInk").innerHTML = inks.map(k=>{ const lv=k.level<0?null:k.level;
-    return `<div class="row"><span>${esc(k.name)}</span><div class="track"><div class="fill" style="width:0;background:${inkColor(k.color)}" data-w="${lv??0}"></div></div><b style="color:${lv!==null&&lv<20?"var(--warn)":"inherit"}">${lv===null?"?":lv+"%"}</b></div>`;}).join("");
-  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%")));
-  $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden","false");
+  $("#dInk").innerHTML = inks.map((k,i)=>{ const s = sheets(p,k), n = inkColors(k).length;
+    return `<div class="inkrow big"><div class="dots">${dots(k)}</div>
+      <div class="nm">${esc(k.name)}<small>${n>1?"colore":"nero"}${k.level>=0?` · ${k.level}%`:""}</small></div>
+      <button class="sheets ${s.low?"low":""}" data-ink="${i}">${sheetsTxt(s)}<small>${s.n!=null?"fogli rimasti":""}</small></button></div>`; }).join("");
+  $("#dInk").querySelectorAll("[data-ink]").forEach(b=>b.onclick=()=>{
+    const k = inks[+b.dataset.ink], cur = getYield(p,k);
+    const v = prompt(`Quanti fogli stampa "${k.name}" quando è piena?\n(sulla scatola: "resa ≈ … pagine")`, cur);
+    if(v && +v>0){ localStorage.setItem(yKey(p,k), Math.round(+v)); fillLive(p); render(false); renderPickers(); }
+  });
+  fillQueue(p);
 }
-function closeD(){ $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden","true"); }
-const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function jobRow(p, j, live){
+  const prog = j.state===5 ? (j.total>0 ? `<div class="prog"><i style="width:${Math.min(100,(j.pages||0)/j.total*100)}%"></i></div>` : `<div class="prog ind"><i></i></div>`) : "";
+  const pages = j.state===5 ? (j.total?` · pagina ${j.pages||0} di ${j.total}`:j.pages?` · ${j.pages} pagine fatte`:"")
+              : j.state===9 ? (j.pages?` · ${j.pages} pag.`:"") : "";
+  const why = (j.reasons||[]).filter(r=>!BORING.test(r)).map(reasonIt).join(", ");
+  const when = live ? ago(j.created_ago) : ago(j.completed_ago ?? j.created_ago);
+  return `<div class="jobrow"><b>${esc(j.name || "Lavoro #"+j.id)}</b><span class="st s${j.state}">${JOBST[j.state]||"?"}</span>
+    <small>${esc(j.user||"")}${j.user&&when?" · ":""}${when}${pages}${why?" · "+esc(why):""}</small>
+    ${live && j.state<7 ? `<button class="mini" data-cancel="${j.id}">Annulla</button>` : "<span></span>"}${prog}</div>`;
+}
+function fillQueue(p){
+  const box = $("#dQueue");
+  $("#qCount").textContent = "";
+  if(!p.ipp){ box.innerHTML = `<div class="muted">Questa stampante usa solo RAW: non comunica la coda.</div>`; return; }
+  if(API && !p._live && !p.jobs){ box.innerHTML = `<div class="muted">Sto leggendo la coda dalla stampante…</div>`; return; }
+  if(p.jobs_error){ box.innerHTML = `<div class="muted">La stampante non permette di leggere la coda.</div>`; return; }
+  const jobs = p.jobs||[], done = p.done||[];
+  $("#qCount").textContent = jobs.length ? `${jobs.length} in coda` : "vuota";
+  box.innerHTML = (jobs.length ? jobs.map(j=>jobRow(p,j,true)).join("") : `<div class="muted">Nessun lavoro in coda.${p.state==="in stampa"?" La stampante però risulta occupata (forse una copia fatta dal suo pannello).":""}</div>`)
+    + (done.length ? `<div class="lbl" style="margin-top:14px">Ultimi stampati</div>` + done.map(j=>jobRow(p,j,false)).join("") : "");
+  box.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>cancelJob(p, +b.dataset.cancel));
+}
+async function cancelJob(p, id){
+  if(!API) return toast("Demo: niente da annullare davvero");
+  try{ await api(`/api/cancel?${q(p)}&job=${id}`,{method:"POST"}); toast("Lavoro annullato","ok"); pollAll(); }
+  catch(e){ toast("✕ "+e.message,"err"); }
+}
 
-function pick(f){ if(!f) return; file=f; $("#fileName").textContent=f.name; $("#fileRow").style.display="flex"; $("#printBtn").disabled=false; }
+/* ───────── file scelto + anteprima (resta finché non lo stampi) ───────── */
+let pending = null;   // {file, url, kind, pages, copies, thumb, text}
+function pickerHTML(){
+  return `<label class="drop" data-drop>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      Trascina qui un file o <u>sfoglia</u><br><small>PDF, foto (JPG, PNG), testo</small>
+      <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.txt,application/pdf,image/*,text/plain"></label>
+    <div class="preview" data-preview><div class="pv" data-pv></div>
+      <div class="meta"><div><b data-fname></b><small data-finfo></small></div>
+        <button type="button" class="mini" data-change style="color:var(--text)">Cambia</button><button type="button" class="mini" data-clear>Togli</button></div></div>
+    <div class="row2"><span>Copie</span><div class="stepper"><button type="button" data-minus>−</button><span data-copies>1</span><button type="button" data-plus>+</button></div></div>
+    <div class="need" data-need></div>`;
+}
+document.querySelectorAll("[data-picker]").forEach(box=>{
+  box.innerHTML = pickerHTML();
+  const inp = box.querySelector("input"), drop = box.querySelector("[data-drop]");
+  inp.onchange = e => { pickFile(e.target.files[0]); inp.value=""; };
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+  drop.addEventListener("drop", e=>pickFile(e.dataTransfer.files[0]));
+  box.querySelector("[data-change]").onclick = () => inp.click();
+  box.querySelector("[data-clear]").onclick = clearPending;
+  box.querySelector("[data-minus]").onclick = () => { if(pending){ pending.copies=Math.max(1,pending.copies-1); renderPickers(); } };
+  box.querySelector("[data-plus]").onclick = () => { if(pending){ pending.copies=Math.min(99,pending.copies+1); renderPickers(); } };
+});
+function kindOf(f){
+  const n = f.name.toLowerCase();
+  if(f.type==="application/pdf" || n.endsWith(".pdf")) return "pdf";
+  if(f.type.startsWith("image/")) return "image";
+  if(f.type.startsWith("text/") || n.endsWith(".txt")) return "text";
+  return "other";
+}
+async function pickFile(f){
+  if(!f) return;
+  if(pending?.url) URL.revokeObjectURL(pending.url);
+  const pd = pending = {file:f, url:URL.createObjectURL(f), pages:null, copies:pending?.copies||1, kind:kindOf(f)};
+  renderPickers();
+  if(pd.kind==="pdf") await renderPdf(pd);
+  else if(pd.kind==="text") { pd.text = (await f.text()).slice(0,3000); pd.pages = 1; }
+  else pd.pages = 1;
+  if(pending===pd) renderPickers();
+}
+let pdfjs = null;
+async function renderPdf(pd){
+  try{
+    pdfjs = pdfjs || await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+    const doc = await pdfjs.getDocument({data: await pd.file.arrayBuffer()}).promise;
+    pd.pages = doc.numPages;
+    const page = await doc.getPage(1), vp = page.getViewport({scale:1}), v = page.getViewport({scale:600/Math.max(vp.width,vp.height)});
+    const cv = document.createElement("canvas"); cv.width = v.width; cv.height = v.height;
+    await page.render({canvasContext:cv.getContext("2d"), viewport:v}).promise;
+    pd.thumb = cv.toDataURL("image/png");
+  }catch{ pd.thumb = null; pd.pages = pd.pages || 0; }   // senza internet niente miniatura: il file resta valido
+}
+function clearPending(){ if(pending?.url) URL.revokeObjectURL(pending.url); pending = null; renderPickers(); }
 
+function renderPickers(){
+  document.querySelectorAll("[data-picker]").forEach(box=>{
+    const pd = pending;
+    box.querySelector("[data-drop]").style.display = pd ? "none" : "block";
+    box.querySelector("[data-preview]").style.display = pd ? "block" : "none";
+    box.querySelector("[data-copies]").textContent = pd?.copies || 1;
+    const need = box.querySelector("[data-need]"); need.textContent=""; need.className="need";
+    if(!pd) return;
+    const pv = box.querySelector("[data-pv]"), sig = pd.url + (pd.thumb?"t":"") + (pd.text!=null?"x":"") + (pd.pages===null?"w":"");
+    if(pv.dataset.sig !== sig){
+      pv.dataset.sig = sig;
+      if(pd.kind==="image") pv.innerHTML = `<img src="${pd.url}" alt="Anteprima">`;
+      else if(pd.kind==="pdf" && pd.thumb) pv.innerHTML = `<img src="${pd.thumb}" alt="Anteprima">`;
+      else if(pd.kind==="text" && pd.text!=null) pv.innerHTML = `<pre>${esc(pd.text)}</pre>`;
+      else pv.innerHTML = `<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>${pd.pages===null?"Preparo l'anteprima…":"Anteprima non disponibile, il file è pronto"}</div>`;
+    }
+    box.querySelector("[data-fname]").textContent = pd.file.name;
+    box.querySelector("[data-finfo]").textContent = fmtSize(pd.file.size) + (pd.pages?` · ${pd.pages} ${pd.pages>1?"pagine":"pagina"}`:"");
+    const p = box.dataset.picker==="q" ? quickPrinter() : current;
+    if(pd.pages && p){
+      const tot = pd.pages*pd.copies, left = minSheets(p);
+      need.textContent = `Userai ${tot} ${tot>1?"fogli":"foglio"}` + (left!=null?` · inchiostro per ≈ ${left}`:"");
+      if(left!=null && left < tot){ need.className = "need low"; need.textContent += ": potrebbe non bastare"; }
+    }
+  });
+  $("#printBtn").disabled = !pending;
+  $("#qGo").disabled = !pending || !$("#qPrinter").value;
+}
+
+/* ───────── stampa + lavori inviati (stato vero, letto dalla stampante) ───────── */
+const tracked = [];
+async function sendPending(p){
+  const pd = pending;
+  if(!API){ await sleep(400); toast("Demo: niente è stato stampato. Avvia radar.py per stampare davvero."); return false; }
+  const r = await api(`/api/print?${q(p)}&copies=${pd.copies}&name=${encodeURIComponent(pd.file.name)}`,
+    {method:"POST", headers:{"Content-Type": pd.file.type || (pd.kind==="text"?"text/plain":"application/octet-stream")}, body:pd.file});
+  addTracked(p, pd.file.name, r, pd.copies);
+  clearPending();          // il file si toglie solo quando la stampante l'ha accettato
+  return true;
+}
 async function busy(btn, fn){
   const html = btn.innerHTML; btn.disabled=true; btn.innerHTML = `<span class="spin"></span> Invio…`;
   try{ await fn(); } catch(e){ toast("✕ "+e.message,"err"); }
-  btn.innerHTML = html; btn.disabled = btn.id==="printBtn" ? !file : false;
+  btn.innerHTML = html; btn.disabled = false; renderPickers();
 }
-const q = p => `ip=${encodeURIComponent(p.ip)}&path=${p.ipp?encodeURIComponent(p.path??""):"null"}`;
+function addTracked(p, name, r, copies){
+  const el = document.createElement("div"); el.className = "job"; $("#jobs").prepend(el);
+  const t = {p, name, id:r.job, via:r.via, copies, el, state:null, t0:Date.now()};
+  tracked.push(t); drawTracked(t); setTimeout(pollAll, 500);
+}
+function drawTracked(t){
+  const p = printers.find(x=>x.ip===t.p.ip) || t.p;
+  let st, cls = "", bar = "", end = false, icon = p.state;
+  if(!t.id){   // RAW o stampante senza numero di lavoro: mostriamo solo lo stato vero della stampante
+    st = p.state==="in stampa" ? "La stampante sta stampando" : "Inviato. Questa stampante non dice a che punto è il lavoro";
+    if(Date.now()-t.t0 > 60000 && p.state!=="in stampa") end = true;
+  } else if(t.state==null){
+    st = "Inviato, aspetto la stampante…"; icon = p.state;
+  } else {
+    const s = t.state, pos = (p.jobs||[]).findIndex(j=>j.id===t.id);
+    st = (JOBST[s]||"?") + (s===3 && pos>0 ? ` · ${pos} prima di te` : "")
+       + (s===5 ? (t.total?` · pagina ${t.done||0} di ${t.total}`:t.done?` · pagina ${t.done}`:"") : "") + (t.why ? " · "+t.why : "");
+    if(s===5){ bar = t.total>0 ? `<div class="prog"><i style="width:${Math.min(100,(t.done||0)/t.total*100)}%"></i></div>` : `<div class="prog ind"><i></i></div>`; icon = "in stampa"; }
+    else if(s===9){ cls="done"; st = "Stampato ✓"; end = true; icon = "pronta"; }
+    else if(s>=6){ cls="fail"; end = s!==6; icon = "ferma"; }
+    else if(icon==="in stampa") icon = "pronta";   // in coda: non è ancora il nostro turno
+  }
+  t.el.className = "job "+cls;
+  t.el.innerHTML = `<div class="ico">${printerIcon(p.color, icon)}</div>
+    <div class="tx"><b>${esc(t.name)}</b><small>${esc(p.name)} · ${t.copies} ${t.copies>1?"copie":"copia"} · ${esc(t.via)}</small><div class="js s${t.state}">${esc(st)}</div></div>
+    <button class="mini" data-x>${t.id && !end ? "Annulla" : "×"}</button>${bar}`;
+  t.el.querySelector("[data-x]").onclick = () => (t.id && !end) ? cancelJob(p, t.id) : removeTracked(t);
+  if(end && !t.endT) t.endT = setTimeout(()=>removeTracked(t), 9000);
+}
+function removeTracked(t){ t.el.remove(); const i = tracked.indexOf(t); if(i>=0) tracked.splice(i,1); }
+async function updateTray(){
+  for(const t of tracked){
+    if(t.id && !(t.state>=7)){
+      const p = printers.find(x=>x.ip===t.p.ip) || t.p;
+      let j = (p.jobs||[]).find(x=>x.id===t.id) || (p.done||[]).find(x=>x.id===t.id);
+      if(!j){ try{ j = await api(`/api/job?${q(p)}&job=${t.id}`); }catch{} }
+      if(j){ t.state = j.state; t.done = j.pages; t.total = j.total || 0;
+        t.why = (j.reasons||[]).filter(r=>!BORING.test(r)).map(reasonIt).join(", "); }
+    }
+    drawTracked(t);
+  }
+}
 
+/* ───────── pannello della stampante ───────── */
+const MEDIA = {"iso_a4":"A4","iso_a5":"A5","iso_a6":"A6","iso_a3":"A3","na_letter":"Letter","na_legal":"Legal","na_index-4x6":"Foto 10×15","om_small-photo":"Foto 10×15","na_5x7":"Foto 13×18","iso_dl":"Busta DL","iso_c5":"Busta C5","na_number-10":"Busta n.10","jpn_hagaki":"Cartolina"};
+const mediaIt = m => { for(const k in MEDIA) if(m.startsWith(k)) return MEDIA[k]; const d=m.match(/_(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)(mm|in)$/); return d?`${d[1]}×${d[2]} ${d[3]}`:m; };
+const uniq = a => [...new Set(a)];
+async function openPanel(){
+  const p = current, web = p.admin || `http://${p.ip}/`;
+  $("#pName").textContent = p.name; $("#pSub").textContent = p.model && p.model!==p.name ? p.model : p.ip;
+  $("#pBody").innerHTML = `<div class="muted">Leggo i dati dalla stampante…</div>`;
+  openLayer("#panel");
+  if(!p.ipp){ $("#pBody").innerHTML = panelButtons(web) + `<div class="muted" style="margin-top:10px">Questa stampante non parla IPP: i dati completi sono nella sua pagina.</div>`; return; }
+  let d;
+  try{
+    d = API ? await api(`/api/panel?${q(p)}`) : {key:{"printer-firmware-string-version":["TJP1FN2318AR"],"printer-up-time":[93780],"pages-per-minute":[10],"pages-per-minute-color":[7],
+      "media-ready":["iso_a4_210x297mm"],"media-supported":["iso_a4_210x297mm","na_letter_8.5x11in","iso_a5_148x210mm","na_index-4x6_4x6in","iso_dl_110x220mm"],
+      "sides-supported":["one-sided","two-sided-long-edge"],"print-quality-supported":[3,4,5],"printer-resolution-supported":["1200x1200dpi"],
+      "printer-device-id":["MFG:HP;MDL:ENVY 6000 series;SN:TH12A3B4C5;"],"printer-supply-info-uri":["https://www.hp.com/"],"printer-dns-sd-name":["HP ENVY 6000 [A1B2C3]"]},all:{"demo":["dati finti"]}};
+  }catch(e){ $("#pBody").innerHTML = panelButtons(web) + `<div class="warns">La stampante non ha dato i dati: ${esc(e.message)}</div>`; return; }
+  const k = d.key, one = a => (k[a]||[])[0];
+  const dev = Object.fromEntries((one("printer-device-id")||"").split(";").filter(x=>x.includes(":")).map(x=>{const i=x.indexOf(":");return [x.slice(0,i).trim().toUpperCase(),x.slice(i+1).trim()];}));
+  const up = one("printer-up-time"), q3 = {3:"bozza",4:"normale",5:"alta"};
+  const rows = [
+    ["Modello", one("printer-make-and-model") || p.model],
+    ["Nome in rete", one("printer-dns-sd-name") || one("printer-name")],
+    ["Numero di serie", dev.SN || dev.SERN || dev.SERIALNUMBER],
+    ["Firmware", (k["printer-firmware-string-version"]||[]).join(", ")],
+    ["Accesa da", up ? (up>86400?`${Math.floor(up/86400)} g ${Math.floor(up%86400/3600)} h`:`${Math.floor(up/3600)} h ${Math.floor(up%3600/60)} min`) : null],
+    ["Pagine stampate", one("printer-impressions-completed") ?? one("printer-media-sheets-completed")],
+    ["Velocità", one("pages-per-minute") ? `${one("pages-per-minute")} pag/min${one("pages-per-minute-color")?` · colore ${one("pages-per-minute-color")}`:""}` : null],
+    ["Carta caricata", uniq((k["media-ready"]||[]).map(mediaIt)).join(", ")],
+    ["Formati carta", uniq((k["media-supported"]||[]).filter(m=>!/custom/.test(m)).map(mediaIt)).slice(0,12).join(", ")],
+    ["Fronte/retro", k["sides-supported"] ? (k["sides-supported"].some(s=>String(s).startsWith("two"))?"Sì, automatico":"No") : null],
+    ["Qualità", (k["print-quality-supported"]||[]).map(x=>q3[x]).filter(Boolean).join(", ")],
+    ["Risoluzione", uniq(k["printer-resolution-supported"]||[]).join(", ")],
+    ["IP", p.ip], ["Posizione", p.location],
+  ].filter(([,v])=>v!==null && v!==undefined && v!=="");
+  const icons = k["printer-icons"] || [], icon = icons[icons.length-1];
+  const photo = icon && API ? `<div class="photo"><img src="/api/icon?ip=${encodeURIComponent(p.ip)}&url=${encodeURIComponent(icon)}" alt="Foto stampante" data-fallback></div>`
+                            : `<div class="photo">${printerIcon(p.color,"pronta")}</div>`;
+  const all = Object.entries(d.all||{});
+  $("#pBody").innerHTML = photo + `<div class="sec"><div class="kv">${rows.map(([a,b])=>`<span>${esc(a)}</span><span>${esc(b)}</span>`).join("")}</div></div>`
+    + panelButtons(one("printer-more-info") || web, one("printer-supply-info-uri"))
+    + `<details style="margin-top:12px"><summary>Tutti i dati tecnici (${all.length})</summary><div class="tech">${all.map(([a,v])=>`<span>${esc(a)}</span><span>${esc(v.join(", "))}</span>`).join("")}</div></details>`;
+  const img = $("#pBody [data-fallback]"); if(img) img.onerror = () => { img.parentNode.innerHTML = printerIcon(p.color,"pronta"); };
+}
+function panelButtons(web, supply){
+  const safe = u => /^https?:\/\//i.test(u||"") ? u : "#";
+  return `<div class="actions"><a class="btn primary ${supply?"":"wide"}" href="${esc(safe(web))}" target="_blank" rel="noopener">Apri la pagina della stampante</a>
+    ${supply?`<a class="btn" href="${esc(safe(supply))}" target="_blank" rel="noopener">Compra inchiostro</a>`:""}</div>
+    <div class="note">La pagina della stampante si apre solo da un dispositivo sullo stesso Wi-Fi.</div>`;
+}
+
+/* ───────── Lisa Style ───────── */
+const FAV_KEY = "radar.lisaStyle";
+const getFav = () => { try{ return JSON.parse(localStorage.getItem(FAV_KEY)); }catch{ return null; } };
+const setFav = p => { const {_live,jobs,done,...clean} = p; localStorage.setItem(FAV_KEY, JSON.stringify(clean)); shopSub(); };
+function shopSub(){ const f = getFav(); $("#shopSub").textContent = f ? `Stampa su ${f.name}` : "Stampa rapida del negozio"; }
+function favLabel(){ const f=getFav(); $("#favBtn").textContent = f && current && f.ip===current.ip ? "★ Lisa Style" : "☆ Lisa Style"; }
+function quickPrinter(){ const sel=$("#qPrinter"), ip=sel.value; if(!ip) return null; return printers.find(x=>x.ip===ip) || (sel._list||[]).find(x=>x.ip===ip); }
+function openQuick(){
+  const f = getFav(), list = printers.filter(p=>p.ipp||p.raw);
+  if(f && !list.some(p=>p.ip===f.ip)) list.unshift(f);
+  const sel = $("#qPrinter"); sel._list = list;
+  sel.innerHTML = list.map(p=>`<option value="${esc(p.ip)}">${esc(p.name)} · ${esc(pillTxt(p.state))}</option>`).join("");
+  if(f) sel.value = f.ip;
+  $("#qHint").textContent = list.length ? "" : "Prima premi il radar per trovare la stampante, poi torna qui.";
+  renderPickers(); openLayer("#quick");
+}
+
+/* ───────── apri / chiudi ───────── */
+const stack = [];
+function openLayer(sel){ const el=$(sel); if(!stack.includes(el)) stack.push(el); el.classList.add("on"); el.setAttribute("aria-hidden","false"); $("#scrim").classList.add("on"); document.body.classList.add("layer"); }
+function closeTop(){ const el = stack.pop(); if(el){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); } if(!stack.length){ $("#scrim").classList.remove("on"); document.body.classList.remove("layer"); } }
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeTop);
+$("#scrim").onclick = closeTop;
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeTop(); });
+
+/* ───────── pulsanti ───────── */
 $("#radar").onclick = scan;
-$("#close").onclick = closeD; $("#scrim").onclick = closeD;
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeD(); });
-$("#fileIn").onchange = e => pick(e.target.files[0]);
-const drop=$("#drop");
-["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
-["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
-drop.addEventListener("drop", e=>pick(e.dataTransfer.files[0]));
-$("#minus").onclick=()=>{copies=Math.max(1,copies-1);$("#copies").textContent=copies;};
-$("#plus").onclick=()=>{copies=Math.min(99,copies+1);$("#copies").textContent=copies;};
-
-$("#printBtn").onclick = () => busy($("#printBtn"), async()=>{
-  await sendFile(current, file, copies);
-});
+$("#shopBtn").onclick = openQuick;
+$("#qPrinter").onchange = renderPickers;
+$("#printBtn").onclick = () => busy($("#printBtn"), ()=>sendPending(current));
+$("#qGo").onclick = () => busy($("#qGo"), async()=>{ const p = quickPrinter(); setFav(p); if(await sendPending(p)) closeTop(); });
 $("#testBtn").onclick = () => busy($("#testBtn"), async()=>{
-  const r = API ? await api(`/api/testpage?${q(current)}`,{method:"POST"}) : {via:"IPP", job:"demo"};
-  trackJob(current, "Pagina di prova", r, 1);
+  if(!API){ await sleep(400); return toast("Demo: niente è stato stampato."); }
+  const r = await api(`/api/testpage?${q(current)}`,{method:"POST"}); addTracked(current, "Pagina di prova", r, 1);
 });
-$("#webBtn").onclick = () => window.open(current.admin || `http://${current.ip}/`, "_blank", "noopener");
+$("#panelBtn").onclick = openPanel;
 $("#refreshBtn").onclick = () => busy($("#refreshBtn"), async()=>{
-  if(!API){ await new Promise(r=>setTimeout(r,700)); return toast("Stato aggiornato (demo)","ok"); }
+  if(!API){ await sleep(400); return toast("Demo: stato finto"); }
   const p = await api(`/api/printer?ip=${encodeURIComponent(current.ip)}${current.path!=null?"&path="+encodeURIComponent(current.path):""}`);
-  p._manual = current._manual; printers = printers.map(x=>x.ip===p.ip?p:x); render(); open(p); toast("Stato aggiornato","ok");
+  p._manual = current._manual; printers = printers.map(x=>x.ip===p.ip?p:x); current = p; await pollAll(); fillLive(p); toast("Stato aggiornato","ok");
 });
+$("#favBtn").onclick = () => { setFav(current); favLabel(); toast(`★ ${current.name} è la stampante di Lisa Style`,"ok"); };
+$("#phoneBtn").onclick = () => openLayer("#phone");
+$("#copyUrl").onclick = async () => { try{ await navigator.clipboard.writeText($("#phoneUrl").textContent); toast("Link copiato","ok"); }catch{ toast("Copialo a mano dal riquadro"); } };
 $("#manual").onsubmit = async e => {
   e.preventDefault(); const ip=$("#manualIp").value.trim(); if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return toast("Scrivi un IP tipo 192.168.1.50","err");
   if(!API) return toast("Serve radar.py acceso per aggiungere per IP","err");
   $("#status").textContent = "Contatto "+ip+"…";
-  try{ const p = await api(`/api/printer?ip=${ip}`); p._manual=true; printers = [...printers.filter(x=>x.ip!==ip), p]; render(); $("#manualIp").value=""; $("#status").textContent=""; open(p); }
+  try{ const p = await api(`/api/printer?ip=${ip}`); p._manual=true; printers = [...printers.filter(x=>x.ip!==ip), p]; render(true); $("#manualIp").value=""; $("#status").textContent=""; await pollAll(); openPrinter(printers.find(x=>x.ip===ip)); }
   catch(err){ $("#status").textContent=""; toast("✕ "+err.message,"err"); }
 };
-
-/* ───────── invio e coda di stampa ───────── */
-async function sendFile(p, f, n){
-  let r;
-  if(API) r = await api(`/api/print?${q(p)}&copies=${n}&name=${encodeURIComponent(f.name)}`,
-    {method:"POST", headers:{"Content-Type": f.type || (f.name.endsWith(".txt")?"text/plain":"application/octet-stream")}, body:f});
-  else { await new Promise(x=>setTimeout(x,600)); r = {via:"IPP", job:"demo"}; }
-  trackJob(p, f.name, r, n);
-}
-
-const JOB = {3:"In coda…",4:"In attesa",5:"Sta stampando",6:"Fermo",7:"Annullato",8:"Interrotto",9:"Stampato ✓"};
-const active = new Set();
-function setPrinting(ip, on){
-  on ? active.add(ip) : active.delete(ip);
-  printers.forEach(x=>{ if(x.ip===ip) x._printing = on; }); render();
-  if(current && current.ip===ip && $("#drawer").classList.contains("on")) $("#dIco").innerHTML = printerIcon(current.color, eff(current));
-}
-
-function trackJob(p, name, r, n){
-  const el = document.createElement("div"); el.className="job";
-  el.innerHTML = `<div class="ico"></div><div style="min-width:0"><b></b><small></small><div class="st"></div></div><button class="x">Annulla</button><div class="prog"><i></i></div>`;
-  el.querySelector("b").textContent = name; el.querySelector("small").textContent = `${p.name} · ${n} ${n>1?"copie":"copia"}`;
-  $("#jobs").prepend(el);
-  const ico = el.querySelector(".ico"), st = el.querySelector(".st"), x = el.querySelector(".x");
-  let stopped = false, demoT = 0;
-  const show = (code, pages, extra) => {
-    const printing = code===5 || code===3;
-    ico.innerHTML = printerIcon(p.color, printing ? "in stampa" : code===9 ? "pronta" : "ferma");
-    st.textContent = (JOB[code]||"…") + (code===5 && pages ? ` · pagina ${pages}` : "") + (extra ? " · "+extra : "");
-    if(code>=7){ stopped = true; el.classList.add(code===9?"done":"fail"); x.remove(); setPrinting(p.ip,false); setTimeout(()=>el.remove(), 7000); }
-  };
-  setPrinting(p.ip, true); show(3);
-  x.onclick = async () => {
-    try{ if(API && r.job) await api(`/api/cancel?${q(p)}&job=${r.job}`,{method:"POST"}); show(7); }
-    catch(e){ toast("✕ "+e.message,"err"); }
-  };
-  if(!r.job){ // RAW 9100: la stampante non dice a che punto è
-    x.remove(); show(5,0,"via RAW");
-    setTimeout(()=>{ if(!stopped){ st.textContent = "Inviato ✓ (controlla la stampante)"; el.classList.add("done"); setPrinting(p.ip,false); setTimeout(()=>el.remove(),7000);} }, 9000);
-    return;
-  }
-  const poll = async () => {
-    if(stopped) return;
-    try{
-      let j;
-      if(!API){ demoT++; const pages = Math.max(1,n)*2; j = demoT<2 ? {state:3} : demoT<2+pages ? {state:5,pages:demoT-1} : {state:9}; }
-      else j = await api(`/api/job?${q(p)}&job=${r.job}`);
-      const why = (j.reasons||[]).filter(x=>!/^(job-printing|job-incoming|job-queued|processing-to-stop-point|job-completed-successfully)$/.test(x)).map(reasonIt).join(", ");
-      show(j.state, j.pages, why);
-    }catch{ /* rete instabile: riprova */ }
-    if(!stopped) setTimeout(poll, 1300);
-  };
-  setTimeout(poll, 800);
-}
-
-/* ───────── Lisa Style · stampa rapida ───────── */
-const FAV_KEY = "radar.lisaStyle";
-let qFile = null, qCopies = 1;
-const getFav = () => { try{ return JSON.parse(localStorage.getItem(FAV_KEY)); }catch{ return null; } };
-const setFav = p => { const {_printing,_manual,...clean} = p; localStorage.setItem(FAV_KEY, JSON.stringify(clean)); shopSub(); };
-function shopSub(){ const f = getFav(); $("#shopSub").textContent = f ? `Stampa rapida su ${f.name}` : "Stampa rapida del negozio · scegli la stampante"; }
-function favLabel(){ const f=getFav(); const on = f && current && f.ip===current.ip; $("#favBtn").textContent = on ? "★ Stampante Lisa Style" : "☆ Usa per Lisa Style"; }
-$("#favBtn").onclick = () => { setFav(current); favLabel(); toast(`★ ${current.name} è la stampante di Lisa Style`,"ok"); };
-
-function openQuick(){
-  const f = getFav(), list = [...printers.filter(p=>p.ipp||p.raw)];
-  if(f && !list.some(p=>p.ip===f.ip)) list.unshift(f);
-  const sel = $("#qPrinter"); sel.innerHTML = "";
-  list.forEach(p=>{ const o=document.createElement("option"); o.value=p.ip; o.textContent=`${p.name} (${p.ip})`; sel.appendChild(o); });
-  if(f) sel.value = f.ip;
-  sel._list = list;
-  $("#qHint").textContent = list.length ? "" : "Nessuna stampante ancora: chiudi, premi il radar e torna qui.";
-  qFile=null; qCopies=1; $("#qCopies").textContent=1; $("#qFileTxt").innerHTML="Trascina qui il file o <u>sfoglia</u>"; $("#qGo").disabled=true;
-  $("#quick").classList.add("on"); $("#scrim").classList.add("on");
-}
-function closeQuick(){ $("#quick").classList.remove("on"); if(!$("#drawer").classList.contains("on")) $("#scrim").classList.remove("on"); }
-function qPick(f){ if(!f) return; qFile=f; $("#qFileTxt").textContent = "📄 "+f.name; $("#qGo").disabled = !$("#qPrinter").value; }
-$("#shopBtn").onclick = openQuick; $("#qClose").onclick = closeQuick;
-$("#scrim").addEventListener("click", closeQuick);
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeQuick(); });
-$("#qFile").onchange = e => qPick(e.target.files[0]);
-const qd=$("#qDrop");
-["dragenter","dragover"].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();qd.classList.add("over");}));
-["dragleave","drop"].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();qd.classList.remove("over");}));
-qd.addEventListener("drop", e=>qPick(e.dataTransfer.files[0]));
-$("#qMinus").onclick=()=>{qCopies=Math.max(1,qCopies-1);$("#qCopies").textContent=qCopies;};
-$("#qPlus").onclick=()=>{qCopies=Math.min(99,qCopies+1);$("#qCopies").textContent=qCopies;};
-$("#qGo").onclick = () => busy($("#qGo"), async()=>{
-  const p = $("#qPrinter")._list.find(x=>x.ip===$("#qPrinter").value);
-  setFav(p); await sendFile(p, qFile, qCopies); closeQuick();
-});
-shopSub();
 init();
 </script>
 </body>

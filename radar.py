@@ -17,6 +17,7 @@ import http.server
 import ipaddress
 import json
 import os
+import secrets
 import socket
 import ssl
 import struct
@@ -219,15 +220,18 @@ def ipp_request(op, uri, extra=b"", job=b"", body=b""):
     return msg + b"\x03" + body
 
 
-def ipp_parse(data):
+def ipp_parse(data, groups=False):
+    """Decodifica una risposta IPP. Con groups=True ritorna anche i singoli gruppi (es. un gruppo per lavoro)."""
     status = struct.unpack("!H", data[2:4])[0]
-    attrs, off, last = {}, 8, None
+    attrs, grp, allg, off, last, depth = {}, None, [], 8, None, 0
     while off < len(data):
         tag = data[off]
         off += 1
         if tag == 0x03:
             break
         if tag < 0x10:
+            grp = {}
+            allg.append((tag, grp))
             continue
         nl = struct.unpack("!H", data[off:off + 2])[0]
         name = data[off + 2:off + 2 + nl].decode("utf-8", "replace")
@@ -235,23 +239,47 @@ def ipp_parse(data):
         vl = struct.unpack("!H", data[off:off + 2])[0]
         raw = data[off + 2:off + 2 + vl]
         off += 2 + vl
+        if tag == 0x34:  # inizio collezione: la saltiamo tutta
+            if depth == 0 and nl:
+                last = name
+                attrs.setdefault(name, []).append("[collezione]")
+            depth += 1
+            continue
+        if tag == 0x37:
+            depth = max(0, depth - 1)
+            continue
+        if depth:
+            continue
         if tag in (0x21, 0x23) and vl == 4:
             val = struct.unpack("!i", raw)[0]
         elif tag == 0x22:
             val = bool(raw[0]) if raw else False
+        elif tag == 0x33 and vl == 8:
+            val = "%d-%d" % struct.unpack("!ii", raw)
+        elif tag == 0x32 and vl == 9:
+            x, y, u = struct.unpack("!iiB", raw)
+            val = f"{x}x{y}dpi" if u == 3 else f"{x}x{y}"
         elif tag in TEXT_TAGS or 0x30 <= tag <= 0x36:
+            if tag in (0x35, 0x36) and vl >= 4:  # text/name con lingua
+                ll = struct.unpack("!H", raw[:2])[0]
+                raw = raw[4 + ll:]
             val = raw.decode("utf-8", "replace")
         else:
             val = None
+        target = [attrs] + ([grp] if grp is not None else [])
         if nl:
             last = name
-            attrs.setdefault(name, []).append(val)
+            for t in target:
+                t.setdefault(name, []).append(val)
         elif last:
-            attrs[last].append(val)
+            for t in target:
+                t.setdefault(last, []).append(val)
+    if groups:
+        return status, attrs, allg
     return status, attrs
 
 
-def ipp_post(ip, path, payload, timeout=8):
+def ipp_post(ip, path, payload, timeout=8, groups=False):
     last_err = None
     for secure in (False, True):
         try:
@@ -267,7 +295,7 @@ def ipp_post(ip, path, payload, timeout=8):
             data = r.read()
             c.close()
             if r.status == 200 and len(data) >= 8:
-                return ipp_parse(data)
+                return ipp_parse(data, groups)
             last_err = f"HTTP {r.status}"
         except Exception as e:  # noqa: BLE001
             last_err = str(e)
@@ -277,14 +305,17 @@ def ipp_post(ip, path, payload, timeout=8):
 WANTED = ["printer-name", "printer-make-and-model", "printer-state", "printer-state-reasons",
           "printer-state-message", "printer-location", "printer-info", "marker-names",
           "marker-levels", "marker-colors", "marker-types", "document-format-supported",
-          "color-supported", "printer-more-info", "queued-job-count", "printer-uuid"]
+          "color-supported", "printer-more-info", "queued-job-count", "printer-uuid", "printer-up-time"]
+
+
+def _req_attrs(names):
+    return b"".join(_attr(0x44, "requested-attributes" if i == 0 else "", w) for i, w in enumerate(names))
 
 
 def get_attrs(ip, rp=None):
     paths = [rp] if rp else []
     paths += [p for p in ("ipp/print", "ipp", "", "ipp/printer", "printer") if p != rp]
-    req_attrs = b"".join(_attr(0x44, "requested-attributes" if i == 0 else "", w)
-                         for i, w in enumerate(WANTED))
+    req_attrs = _req_attrs(WANTED)
     for path in paths:
         uri = f"ipp://{ip}:631/{path}"
         try:
@@ -297,6 +328,81 @@ def get_attrs(ip, rp=None):
 
 
 STATES = {3: "pronta", 4: "in stampa", 5: "ferma"}
+
+
+def inks_from(at):
+    names, levels = at.get("marker-names", []), at.get("marker-levels", [])
+    colors, types = at.get("marker-colors", []), at.get("marker-types", [])
+    return [{"name": n, "level": lv, "color": colors[i] if i < len(colors) else "",
+             "type": types[i] if i < len(types) else ""} for i, (n, lv) in enumerate(zip(names, levels))]
+
+
+JOB_LIST_ATTRS = ["job-id", "job-name", "job-state", "job-state-reasons", "job-originating-user-name",
+                  "job-impressions", "job-impressions-completed", "job-media-sheets-completed",
+                  "time-at-creation", "time-at-completed"]
+
+
+def get_jobs(ip, path, which, limit):
+    uri = f"ipp://{ip}:631/{path}"
+    extra = _attr(0x44, "which-jobs", which) + _attr(0x21, "limit", limit) + _req_attrs(JOB_LIST_ATTRS)
+    st, _, groups = ipp_post(ip, path, ipp_request(0x000A, uri, extra), timeout=5, groups=True)
+    if st >= 0x0400:
+        return []
+    jobs = []
+    for tag, g in groups:
+        if tag != 0x02 or "job-id" not in g:
+            continue
+        one = lambda k: (g.get(k) or [None])[0]  # noqa: E731
+        jobs.append({"id": one("job-id"), "name": one("job-name") or "", "state": one("job-state") or 3,
+                     "reasons": [r for r in g.get("job-state-reasons", []) if r and r != "none"],
+                     "user": one("job-originating-user-name") or "",
+                     "pages": one("job-impressions-completed") or one("job-media-sheets-completed") or 0,
+                     "total": one("job-impressions") or 0,
+                     "created": one("time-at-creation"), "completed": one("time-at-completed")})
+    return jobs
+
+
+def printer_status(ip, path):
+    """Stato reale letto dalla stampante: stato, avvisi, inchiostri e coda di stampa."""
+    uri = f"ipp://{ip}:631/{path}"
+    st, at = ipp_post(ip, path, ipp_request(0x000B, uri, _req_attrs(
+        ["printer-state", "printer-state-reasons", "printer-state-message", "queued-job-count",
+         "marker-names", "marker-levels", "marker-colors", "marker-types", "printer-up-time"])), timeout=5)
+    one = lambda k: (at.get(k) or [None])[0]  # noqa: E731
+    up = one("printer-up-time")
+    out = {"state": STATES.get(one("printer-state"), "sconosciuto"), "message": one("printer-state-message"),
+           "reasons": [r for r in at.get("printer-state-reasons", []) if r and r != "none"],
+           "inks": inks_from(at), "queued": one("queued-job-count") or 0, "jobs": [], "done": []}
+    try:
+        out["jobs"] = get_jobs(ip, path, "not-completed", 20)
+        out["done"] = get_jobs(ip, path, "completed", 6)
+    except Exception:  # noqa: BLE001
+        out["jobs_error"] = True
+    for j in out["jobs"] + out["done"]:  # "quanti secondi fa", calcolato sull'orologio della stampante
+        for k in ("created", "completed"):
+            j[k + "_ago"] = (up - j[k]) if (up and j.get(k) and j[k] > 0) else None
+    return out
+
+
+PANEL_KEYS = ["printer-make-and-model", "printer-name", "printer-dns-sd-name", "printer-info", "printer-location",
+              "printer-firmware-string-version", "printer-device-id", "printer-uuid", "printer-up-time",
+              "pages-per-minute", "pages-per-minute-color", "media-ready", "media-supported", "media-default",
+              "sides-supported", "print-quality-supported", "printer-resolution-supported", "color-supported",
+              "document-format-supported", "printer-more-info", "printer-supply-info-uri", "printer-icons",
+              "printer-impressions-completed", "printer-media-sheets-completed", "printer-geo-location",
+              "copies-supported", "printer-kind", "printer-organization", "ipp-versions-supported"]
+
+
+def printer_panel(ip, path):
+    """Tutto quello che la stampante dice di sé (Get-Printer-Attributes "all")."""
+    uri = f"ipp://{ip}:631/{path}"
+    st, at = ipp_post(ip, path, ipp_request(0x000B, uri, _req_attrs(["all", "media-col-database"])), timeout=8)
+    if st >= 0x0400:
+        raise RuntimeError(f"la stampante non ha risposto (IPP 0x{st:04x})")
+    clean = {k: [v for v in vals if v is not None] for k, vals in at.items()
+             if k not in ("attributes-charset", "attributes-natural-language")}
+    return {"key": {k: clean[k] for k in PANEL_KEYS if k in clean},
+            "all": {k: v for k, v in sorted(clean.items()) if v and v != ["[collezione]"]}}
 
 
 def describe(p):
@@ -321,9 +427,7 @@ def describe(p):
             if one("printer-more-info"):
                 out["admin"] = one("printer-more-info")
             names, levels = at.get("marker-names", []), at.get("marker-levels", [])
-            colors = at.get("marker-colors", [])
-            out["inks"] = [{"name": n, "level": lv, "color": (colors[i] if i < len(colors) else "#888")}
-                           for i, (n, lv) in enumerate(zip(names, levels))]
+            out["inks"] = inks_from(at)
     if not out["ipp"] and not out["raw"] and not p.get("services"):
         return None
     out["name"] = out["name"] or out["model"] or f"Stampante {p['ip']}"
@@ -392,7 +496,7 @@ def print_doc(ip, path, data, mime, name, copies, use_raw=False):
     return {"ok": True, "via": "RAW 9100"}
 
 
-JOB_ATTRS = ["job-state", "job-state-reasons", "job-impressions-completed",
+JOB_ATTRS = ["job-state", "job-state-reasons", "job-impressions-completed", "job-impressions",
              "job-media-sheets-completed", "job-name", "job-state-message"]
 
 
@@ -405,7 +509,7 @@ def job_status(ip, path, job_id):
         # lavoro non più presente in memoria: di solito vuol dire già stampato
         return {"state": 9, "gone": True}
     one = lambda k: (at.get(k) or [None])[0]  # noqa: E731
-    return {"state": one("job-state") or 3, "pages": one("job-impressions-completed") or one("job-media-sheets-completed") or 0,
+    return {"state": one("job-state") or 3, "total": one("job-impressions") or 0, "pages": one("job-impressions-completed") or one("job-media-sheets-completed") or 0,
             "reasons": [r for r in at.get("job-state-reasons", []) if r and r != "none"],
             "message": one("job-state-message")}
 
@@ -420,76 +524,132 @@ def cancel_job(ip, path, job_id):
 
 # ─────────────────────────────── server web ───────────────────────────────
 
+# Dal telefono (stesso Wi-Fi) si entra solo con la chiave segreta stampata all'avvio.
+KEY_FILE = os.path.join(os.path.expanduser("~"), ".radar_stampanti_chiave")
+LAN = "--solo-pc" not in sys.argv
+
+
+def load_key():
+    try:
+        with open(KEY_FILE) as f:
+            k = f.read().strip()
+            if len(k) >= 8:
+                return k
+    except OSError:
+        pass
+    k = secrets.token_urlsafe(8)
+    try:
+        with open(KEY_FILE, "w") as f:
+            f.write(k)
+    except OSError:
+        pass
+    return k
+
+
+KEY = load_key()
+
+
+def _ip_arg(q):
+    ip = q.get("ip", "")
+    ipaddress.ip_address(ip)  # ValueError se non valido
+    return ip
+
+
+def _path_arg(q):
+    p = q.get("path")
+    return None if p in (None, "null") else p
+
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def _json(self, obj, code=200):
-        b = json.dumps(obj).encode()
+    def _send(self, code, body, ctype, extra=None):
         self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(b)
+        self.wfile.write(body)
 
-    def _allowed(self):
-        host = (self.headers.get("Host") or "").split(":")[0]
-        return host in ("127.0.0.1", "localhost")  # blocca DNS-rebinding
+    def _json(self, obj, code=200):
+        self._send(code, json.dumps(obj).encode(), "application/json")
+
+    def _local_client(self):
+        return self.client_address[0] in ("127.0.0.1", "::1")
+
+    def _allowed(self, q):
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if self._local_client() and host in ("127.0.0.1", "localhost"):
+            return True
+        if not LAN or host != local_ip():  # blocca DNS-rebinding
+            return False
+        cookie = self.headers.get("Cookie") or ""
+        given = q.get("k") or next((c.split("=", 1)[1] for c in cookie.split("; ") if c.startswith("rk=")), "")
+        return secrets.compare_digest(given, KEY)
 
     def do_GET(self):
-        if not self._allowed():
-            return self._json({"error": "host non permesso"}, 403)
         u = urllib.parse.urlparse(self.path)
         q = dict(urllib.parse.parse_qsl(u.query))
-        if u.path in ("/", "/index.html"):
-            with open(os.path.join(HERE, "index.html"), "rb") as f:
-                b = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(b)))
-            self.end_headers()
-            self.wfile.write(b)
-        elif u.path == "/api/ping":
-            self._json({"ok": True, "me": local_ip()})
-        elif u.path == "/api/scan":
-            self._json(scan())
-        elif u.path == "/api/job":
-            try:
-                ipaddress.ip_address(q.get("ip", ""))
-                self._json(job_status(q["ip"], q.get("path", ""), int(q.get("job", 0))))
-            except Exception as e:  # noqa: BLE001
-                self._json({"error": str(e)}, 502)
-        elif u.path == "/api/printer":
-            ip = q.get("ip", "")
-            try:
-                ipaddress.ip_address(ip)
-            except ValueError:
-                return self._json({"error": "IP non valido"}, 400)
-            ports = {p for p in (631, 9100) if _open(ip, p, 1.5)}
-            r = describe({"ip": ip, "ports": ports, "services": set(), "rp": q.get("path")})
-            self._json(r or {"error": "Nessuna stampante risponde a " + ip}, 200 if r else 404)
-        else:
-            self._json({"error": "non trovato"}, 404)
-
-    def do_POST(self):
-        if not self._allowed():
-            return self._json({"error": "host non permesso"}, 403)
-        u = urllib.parse.urlparse(self.path)
-        q = dict(urllib.parse.parse_qsl(u.query))
-        ip = q.get("ip", "")
+        if not self._allowed(q):
+            return self._send(403, "Serve il link con la chiave: lo trovi nella finestra di radar.py".encode(),
+                              "text/plain; charset=utf-8")
         try:
-            ipaddress.ip_address(ip)
+            if u.path in ("/", "/index.html"):
+                with open(os.path.join(HERE, "index.html"), "rb") as f:
+                    b = f.read()
+                extra = {"Set-Cookie": f"rk={KEY}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000"} if q.get("k") else {}
+                return self._send(200, b, "text/html; charset=utf-8", extra)
+            if u.path == "/api/ping":
+                return self._json({"ok": True, "me": local_ip(),
+                                   "phone": f"http://{local_ip()}:{PORT}/?k={KEY}" if LAN and self._local_client() else None})
+            if u.path == "/api/scan":
+                return self._json(scan())
+            if u.path == "/api/printer":
+                ip = _ip_arg(q)
+                ports = {p for p in (631, 9100) if _open(ip, p, 1.5)}
+                r = describe({"ip": ip, "ports": ports, "services": set(), "rp": _path_arg(q)})
+                return self._json(r or {"error": "Nessuna stampante risponde a " + ip}, 200 if r else 404)
+            if u.path == "/api/status":
+                return self._json(printer_status(_ip_arg(q), _path_arg(q) or ""))
+            if u.path == "/api/panel":
+                return self._json(printer_panel(_ip_arg(q), _path_arg(q) or ""))
+            if u.path == "/api/job":
+                return self._json(job_status(_ip_arg(q), _path_arg(q) or "", int(q.get("job", 0))))
+            if u.path == "/api/icon":  # foto della stampante presa dalla stampante stessa
+                ip, url = _ip_arg(q), urllib.parse.urlparse(q.get("url", ""))
+                if url.hostname != ip or url.scheme not in ("http", "https"):
+                    return self._json({"error": "url non permesso"}, 400)
+                ctx = ssl.create_default_context()
+                ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+                cls = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
+                kw = {"context": ctx} if url.scheme == "https" else {}
+                c = cls(ip, url.port or (443 if url.scheme == "https" else 80), timeout=5, **kw)
+                c.request("GET", url.path + (("?" + url.query) if url.query else ""))
+                r = c.getresponse()
+                data = r.read(2_000_000)
+                ct = r.getheader("Content-Type", "image/png")
+                if r.status != 200 or not ct.startswith("image/"):
+                    return self._json({"error": "icona non disponibile"}, 404)
+                return self._send(200, data, ct)
+            return self._json({"error": "non trovato"}, 404)
         except ValueError:
             return self._json({"error": "IP non valido"}, 400)
-        path = q.get("path")
-        path = None if path in (None, "null") else path
+        except Exception as e:  # noqa: BLE001
+            return self._json({"error": str(e)}, 502)
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        if not self._allowed(q):
+            return self._json({"error": "non autorizzato"}, 403)
         try:
+            ip, path = _ip_arg(q), _path_arg(q)
             if u.path == "/api/testpage":
                 r = print_doc(ip, path, test_page_pdf(), "application/pdf", "Pagina di prova", 1,
                               use_raw=path is None)
-            elif u.path == "/api/cancel":
-                r = cancel_job(ip, path or "", int(q.get("job", 0)))
             elif u.path == "/api/print":
                 n = int(self.headers.get("Content-Length", 0))
                 if n <= 0 or n > 200 * 1024 * 1024:
@@ -497,17 +657,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 data = self.rfile.read(n)
                 r = print_doc(ip, path, data, self.headers.get("Content-Type", "application/octet-stream"),
                               q.get("name", "Documento"), int(q.get("copies", 1)), use_raw=path is None)
+            elif u.path == "/api/cancel":
+                r = cancel_job(ip, path or "", int(q.get("job", 0)))
             else:
                 return self._json({"error": "non trovato"}, 404)
             self._json(r)
+        except ValueError:
+            self._json({"error": "IP non valido"}, 400)
         except Exception as e:  # noqa: BLE001
             self._json({"error": str(e)}, 502)
 
 
 def main():
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    host = "0.0.0.0" if LAN else "127.0.0.1"
+    srv = http.server.ThreadingHTTPServer((host, PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
-    print(f"\n  Radar Stampanti attivo  →  {url}\n  Rete: {local_ip()}   (Ctrl+C per chiudere)\n")
+    print(f"\n  Radar Stampanti attivo  →  {url}")
+    if LAN:
+        print(f"  Dal telefono (stesso Wi-Fi) →  http://{local_ip()}:{PORT}/?k={KEY}")
+    print("  (Ctrl+C per chiudere)\n")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
