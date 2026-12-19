@@ -1894,6 +1894,15 @@ const _hostStartA=hostStart;hostStart=function(){_hostStartA();keepAwake();const
 // app installabile (serve il gioco online in https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
+// ---------- condividi il gioco (non la lobby) ----------
+function gameLink(){return location.origin+location.pathname}
+async function shareGame(){const url=gameLink(),txt='Scarica Stick Rissa, picchiaduro stickman fino a 8 giocatori 👊 Aprilo dal telefono e premi Gioca: ';
+ if(location.protocol==='file:'){alert('Il gioco deve essere online per avere un link da condividere.');return}
+ if(navigator.share){try{await navigator.share({title:'Stick Rissa',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ location.href='https://wa.me/?text='+encodeURIComponent(txt+url)}
+(function(){const mb=$('#mMain .mb');if(mb){const b=document.createElement('button');b.id='mShare';b.textContent='Condividi il gioco';b.onclick=shareGame;mb.insertBefore(b,$('#mNet').nextSibling)}
+ const pk=$('#npick .ncard');if(pk){const b=document.createElement('button');b.className='nwa';b.textContent='Condividi il gioco su WhatsApp';b.onclick=()=>{if(location.protocol==='file:')return shareGame();location.href='https://wa.me/?text='+encodeURIComponent('Scarica Stick Rissa, picchiaduro stickman fino a 8 giocatori 👊 '+gameLink())};pk.appendChild(b)}})();
+
 </script>
 <script>
 // ==== MODULO: avvio e ciclo di gioco ====
