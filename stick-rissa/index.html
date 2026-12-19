@@ -920,7 +920,7 @@ function botThink(p){const lure=thr.find(o=>o.a.effect==='scimmia'&&o.rest&&o.o!
 
 function updCam(){const al=P.filter(p=>p.alive&&p.y<WH+60),L=al.length?al:P.filter(p=>p.y<WH+60);let x0=WW/2,x1=WW/2,y0=WH/2,y1=WH/2;
  if(L.length){x0=1e9;x1=-1e9;y0=1e9;y1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y-PH);y1=Math.max(y1,p.y)}}
- const tz=cl(Math.min(W/(x1-x0+700),H/(y1-y0+460))*TUNE.cam,zmin,1.6);cam.z+=(tz-cam.z)*.04;cam.z=Math.max(cam.z,zmin);
+ const NL=typeof NET!=='undefined'&&NET.live,tz=cl(Math.min(W/(x1-x0+(NL?1100:700)),H/(y1-y0+(NL?640:460)))*TUNE.cam,zmin,NL?.95:1.6);cam.z+=(tz-cam.z)*.04;cam.z=Math.max(cam.z,zmin);
  const hw=W/2/cam.z,hh=H/2/cam.z;cam.x+=(cl((x0+x1)/2,hw,WW-hw)-cam.x)*.08;cam.y+=(cl((y0+y1)/2-30,hh,WH-hh)-cam.y)*.08;cam.x=cl(cam.x,hw,WW-hw);cam.y=cl(cam.y,hh,WH-hh)}
 
 function step(){if(survey){updSurvey();return}if(vote){updVote();return}tick++;
@@ -1727,32 +1727,34 @@ const isTouch=()=>('ontouchstart' in window)||matchMedia('(pointer:coarse)').mat
 #nbar button{min-height:30px;padding:0 10px;font-size:12px;border-radius:999px}
 #nrot{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;padding:30px;background:#05080c;font:400 22px Bungee,sans-serif;color:#ffd23f}
 @media (orientation:portrait){body.netc #nrot.need{display:grid}}
-#tc{position:fixed;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;display:none}
+#tc{position:fixed;left:0;right:0;bottom:0;top:60px;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;display:none}
 #tc.on{display:block}
 .tbase{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);display:none;pointer-events:none}
+#tbL{display:block;left:calc(env(safe-area-inset-left,0px) + 96px);top:auto;bottom:30px;margin:0 0 0 -66px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+#tbL.act{border-color:rgba(255,210,63,.7)}
 .tknob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.35)}
 .tbase.aim{border-color:rgba(255,90,90,.45)}.tbase.aim .tknob{background:rgba(255,120,120,.55)}
 .thint{position:absolute;bottom:14px;font:600 12px Rubik,sans-serif;color:rgba(255,255,255,.35);pointer-events:none}
-.tbtns{position:absolute;right:12px;bottom:40px;display:grid;grid-template-columns:repeat(2,62px);gap:10px}
+.tbtns{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:30px;display:grid;grid-template-columns:repeat(2,72px);gap:10px}
 .tb{width:62px;height:62px;min-height:62px;padding:0;border-radius:50%;font:800 12px Rubik,sans-serif;color:#fff;background:rgba(20,28,38,.55)!important;border:2px solid rgba(255,255,255,.25)!important;box-shadow:none!important;transform:none!important;display:grid;place-items:center;line-height:1.05}
 .tb.dn{background:rgba(255,210,63,.45)!important;border-color:#ffd23f!important}
-.tb.j{grid-column:span 2;width:100%;border-radius:31px}
+.tb.big{width:72px;height:72px;min-height:72px;font-size:13px}.tb.hit{background:rgba(255,90,90,.35)!important;border-color:rgba(255,120,120,.7)!important}.tbtns{align-items:end;justify-items:center}
 `;document.head.appendChild(st)})();
 
 // ---------- comandi touch (host su telefono e amici) ----------
-const TOUCH={on:false,lx:0,ly:0,ax:0,ay:0,aimOn:false,fire:false,b:{j:false,t:false,g:false,d:false,e:false}};
+const TOUCH={on:false,lx:0,ly:0,ax:0,ay:0,aimOn:false,fire:false,b:{j:false,s:false,t:false,g:false,d:false,e:false}};
 (function buildTouch(){const tc=document.createElement('div');tc.id='tc';tc.innerHTML=`<div class="tbase" id="tbL"><div class="tknob"></div></div><div class="tbase aim" id="tbR"><div class="tknob"></div></div>
-<div class="thint" style="left:16px">Muoviti · su = salta</div><div class="thint" style="right:160px">Trascina a destra = mira e spara</div>
-<div class="tbtns"><button class="tb j" data-b="j">SALTA</button><button class="tb" data-b="t">LANCIA</button><button class="tb" data-b="g">PRENDI</button><button class="tb" data-b="d">LASCIA</button><button class="tb" data-b="e">△</button></div>`;document.body.appendChild(tc);
+<div class="thint" style="left:36px">Muoviti · su = salta</div><div class="thint" style="right:160px">Trascina a destra = mira e spara</div>
+<div class="tbtns"><button class="tb big hit" data-b="s">COLPISCI</button><button class="tb big" data-b="j">SALTA</button><button class="tb" data-b="t">LANCIA</button><button class="tb" data-b="g">PRENDI</button><button class="tb" data-b="d">LASCIA</button><button class="tb" data-b="e">△</button></div>`;document.body.appendChild(tc);
  const sticks={};
  const setKnob=(el,dx,dy)=>{el.firstChild.style.transform=`translate(${dx*46}px,${dy*46}px)`};
- tc.addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))return;e.preventDefault();const side=e.clientX<innerWidth*.45?'L':'R';if(Object.values(sticks).some(s=>s.side===side))return;const el=$('#tb'+side);el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';el.style.display='block';setKnob(el,0,0);sticks[e.pointerId]={side,x:e.clientX,y:e.clientY,el};try{tc.setPointerCapture(e.pointerId)}catch(_){}if(side==='R'){TOUCH.aimOn=true}audioInit&&audioInit()});
- tc.addEventListener('pointermove',e=>{const s=sticks[e.pointerId];if(!s)return;e.preventDefault();let dx=(e.clientX-s.x)/60,dy=(e.clientY-s.y)/60;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}setKnob(s.el,dx,dy);if(s.side==='L'){TOUCH.lx=dx;TOUCH.ly=dy}else{TOUCH.ax=dx;TOUCH.ay=dy;TOUCH.fire=Math.hypot(dx,dy)>.55}});
- const up=e=>{const s=sticks[e.pointerId];if(!s)return;s.el.style.display='none';if(s.side==='L'){TOUCH.lx=0;TOUCH.ly=0}else{TOUCH.ax=0;TOUCH.ay=0;TOUCH.fire=false;TOUCH.aimOn=false}delete sticks[e.pointerId]};
+ tc.addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))return;e.preventDefault();const side=e.clientX<innerWidth*.45?'L':'R';if(Object.values(sticks).some(s=>s.side===side))return;const el=$('#tb'+side);let cx0=e.clientX,cy0=e.clientY;if(side==='L'){const r=el.getBoundingClientRect();cx0=r.left+r.width/2;cy0=r.top+r.height/2;el.classList.add('act')}else{el.style.left=e.clientX+'px';el.style.top=(e.clientY-tc.getBoundingClientRect().top)+'px';el.style.display='block'}setKnob(el,0,0);sticks[e.pointerId]={side,x:cx0,y:cy0,el};try{tc.setPointerCapture(e.pointerId)}catch(_){}if(side==='R'){TOUCH.aimOn=true}audioInit&&audioInit()});
+ const mv=e=>{const s=sticks[e.pointerId];if(!s)return;e.preventDefault();let dx=(e.clientX-s.x)/60,dy=(e.clientY-s.y)/60;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}setKnob(s.el,dx,dy);if(s.side==='L'){TOUCH.lx=dx;TOUCH.ly=dy}else{TOUCH.ax=dx;TOUCH.ay=dy;TOUCH.fire=Math.hypot(dx,dy)>.55}};tc.addEventListener('pointermove',mv);tc.addEventListener('pointerdown',e=>{const s=sticks[e.pointerId];if(s&&s.side==='L')mv(e)});
+ const up=e=>{const s=sticks[e.pointerId];if(!s)return;if(s.side==='L'){s.el.classList.remove('act');setKnob(s.el,0,0)}else s.el.style.display='none';if(s.side==='L'){TOUCH.lx=0;TOUCH.ly=0}else{TOUCH.ax=0;TOUCH.ay=0;TOUCH.fire=false;TOUCH.aimOn=false}delete sticks[e.pointerId]};
  tc.addEventListener('pointerup',up);tc.addEventListener('pointercancel',up);
  tc.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.b;const on=e=>{e.preventDefault();e.stopPropagation();TOUCH.b[k]=true;b.classList.add('dn');try{b.setPointerCapture(e.pointerId)}catch(_){}if(navigator.vibrate)navigator.vibrate(8)},off=e=>{TOUCH.b[k]=false;b.classList.remove('dn')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
 })();
-function touchState(){const T=TOUCH,b=T.b;return{l:T.lx<-.35,r:T.lx>.35,lx:Math.abs(T.lx)>.15?T.lx:0,ly:T.ly>.55?T.ly:0,dn:T.ly>.6,j:b.j||T.ly<-.6,s:T.fire,t:b.t,g:b.g,d:b.d,e:b.e,rg:false,ax:T.aimOn?T.ax:0,ay:T.aimOn?T.ay:0}}
+function touchState(){const T=TOUCH,b=T.b;return{l:T.lx<-.35,r:T.lx>.35,lx:Math.abs(T.lx)>.15?T.lx:0,ly:T.ly>.55?T.ly:0,dn:T.ly>.6,j:b.j||T.ly<-.6,s:T.fire||b.s,t:b.t,g:b.g,d:b.d,e:b.e,rg:false,ax:T.aimOn?T.ax:0,ay:T.aimOn?T.ay:0}}
 function mergeIn(a,b){const o={...a};for(const k in b){const v=b[k];if(typeof v==='number'){if(Math.abs(v)>Math.abs(o[k]||0))o[k]=v}else if(v)o[k]=true}return o}
 const BITS=['l','r','dn','j','s','t','g','d','e','rg'];
 function packIn(n){let m=0;BITS.forEach((k,i)=>{if(n[k])m|=1<<i});const q=v=>Math.round((v||0)*100);return[m,q(n.lx),q(n.ly),q(n.ax),q(n.ay)]}
@@ -1799,7 +1801,7 @@ function onHostData(c,d){if(!d||typeof d!=='object')return;const r=NET.roster.fi
 function sendRoster(){if(!NET.host)return;const list=[{id:'host',name:looks[0].name,color:looks[0].color,i:0,st:'host'},...NET.roster.map(r=>({id:r.id,name:r.name,color:r.color,i:r.i,st:r.st,ping:r.ping}))];
  for(const id in NET.conns){try{NET.conns[id].send({t:'ro',list,live:NET.live&&gameOn,ping:(NET.roster.find(r=>r.id===id)||{}).ping||0})}catch(_){}}}
 function getStream(){if(!NET.stream){NET.stream=cv.captureStream(30)}return NET.stream}
-function callPeer(id){try{const call=NET.peer.call(id,getStream());NET.calls[id]=call;setTimeout(()=>{try{call.peerConnection.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){const pr=s.getParameters();pr.encodings=pr.encodings&&pr.encodings.length?pr.encodings:[{}];pr.encodings[0].maxBitrate=1400000;pr.encodings[0].maxFramerate=30;s.setParameters(pr).catch(()=>{})}})}catch(_){}},2500)}catch(e){}}
+function callPeer(id){try{const call=NET.peer.call(id,getStream());NET.calls[id]=call;setTimeout(()=>{try{call.peerConnection.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){const pr=s.getParameters();pr.encodings=pr.encodings&&pr.encodings.length?pr.encodings:[{}];pr.encodings[0].maxBitrate=NET.roster.length<=3?2500000:1400000;pr.encodings[0].maxFramerate=30;s.setParameters(pr).catch(()=>{})}})}catch(_){}},2500)}catch(e){}}
 function hostStop(){clearInterval(NET.pingT);ssSet('sr_host',null);for(const id in NET.conns){try{NET.conns[id].send({t:'bye'});NET.conns[id].close()}catch(_){}}try{NET.peer&&NET.peer.destroy()}catch(_){}
  Object.assign(NET,{peer:null,on:false,live:false,host:false,conns:{},roster:[],netIn:{},calls:{}});if(NET.lookBak){NET.lookBak.forEach((l,i)=>looks[i]=l);looks.length=NET.lookBak.length}NET.stream=null;
  buildLineup();newGame();gameOn=false;$('#nl').hidden=true;openMenu();updMenuBtn()}
