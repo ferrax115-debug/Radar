@@ -1768,23 +1768,29 @@ buildLineup=function(dummy){if(!NET.live||dummy)return _buildLineupNet(dummy);P.
  const nc=Math.min(NET.ncpu,NET_MAX-P.length);const tot=P.length+nc;const need=tot<2?1:0;for(let c=0;c<nc+need;c++){const i=P.length,p=mkP(i);p.bot=true;lookFor(i,true,c);P.push(p)}
  NET.netIn={};sendRoster()};
 
+// ---------- utilità: WhatsApp senza chiudere il gioco, lobby che sopravvive al ricarico ----------
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},ssSet=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(_){}};
+function openWa(text){const u='https://wa.me/?text='+encodeURIComponent(text);const w=window.open(u,'_blank','noopener');if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}}
+function clientTok(){let t=ssGet('sr_tok');if(!t){t=Math.random().toString(36).slice(2,12);ssSet('sr_tok',t)}return t}
+function clientRetry(){NET.retry=(NET.retry||0)+1;$('#nbT')&&($('#nbT').textContent='Connessione persa, riprovo… ('+NET.retry+'/10)');if(NET.retry>10){NET.retry=0;showEnd('L\'host non risponde più.');return}clearTimeout(NET.retryT);NET.retryT=setTimeout(()=>{try{NET.peer&&NET.peer.destroy()}catch(_){}clientConnect()},3000)}
 // ---------- HOST: lobby ----------
 function netCodeGen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.random()*A.length|0];return s}
 function netLink(){return location.origin+location.pathname+'?lobby='+NET.code}
 function hostStart(){if(NET.peer)return openLobby();if(typeof Peer==='undefined'){alertLobby('Libreria di rete non caricata.');return}
- NET.host=true;NET.on=true;NET.code=netCodeGen();NET.lookBak=JSON.parse(JSON.stringify(looks));
+ clearInterval(NET.pingT);const saved=ssGet('sr_host');NET.host=true;NET.on=true;NET.code=(saved&&(NET.tries||0)<8)?saved:netCodeGen();NET.resumed=NET.code===saved;if(!NET.lookBak)NET.lookBak=JSON.parse(JSON.stringify(looks));
  if(R3on){R3on=false;r3show(false);const b=$('#m3d');if(b)b.textContent='Grafica: 2D'}
  const peer=new Peer('sr-'+NET.code,PEER_OPT);NET.peer=peer;openLobby();setLobbyStat('Creo la lobby…');
- peer.on('open',()=>{setLobbyStat('Lobby pronta. Manda il link agli amici.');renderLobby()});
- peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();NET.peer=null;hostStart();return}setLobbyStat('Errore rete: '+(e.type||e.message||e))});
+ peer.on('open',()=>{ssSet('sr_host',NET.code);NET.tries=0;setLobbyStat(NET.resumed?'Lobby riaperta: gli amici rientrano da soli.':'Lobby pronta. Manda il link agli amici.');renderLobby()});
+ peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();NET.peer=null;if(NET.resumed&&(NET.tries||0)<8){NET.tries=(NET.tries||0)+1;setLobbyStat('Riapro la tua lobby '+NET.code+'… ('+NET.tries+')');setTimeout(hostStart,2500)}else{ssSet('sr_host',null);NET.tries=0;hostStart()}return}setLobbyStat('Errore rete: '+(e.type||e.message||e))});
  peer.on('disconnected',()=>{setLobbyStat('Connessione al server persa, riprovo…');try{peer.reconnect()}catch(_){}});
  peer.on('connection',c=>{c.on('open',()=>onJoin(c));c.on('data',d=>onHostData(c,d));c.on('close',()=>onLeave(c.peer));c.on('error',()=>onLeave(c.peer))});
- NET.pingT=setInterval(()=>{const now=performance.now();NET.roster.filter(r=>now-(r.seen||now)>12000).forEach(r=>onLeave(r.id));for(const id in NET.conns){try{NET.conns[id].send({t:'pg',ts:now})}catch(_){}}sendRoster();if(!$('#nl').hidden)renderLobby()},2000)}
-function onJoin(c){const humans=NET.roster.length+1;if(humans>=NET_MAX){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+ NET.pingT=setInterval(()=>{const now=performance.now();NET.roster.filter(r=>!r.off&&now-(r.seen||now)>12000).forEach(r=>onLeave(r.id));NET.roster.filter(r=>r.off&&now-r.offT>25000).forEach(r=>onLeave(r.id,true));for(const id in NET.conns){try{NET.conns[id].send({t:'pg',ts:now})}catch(_){}}sendRoster();if(!$('#nl').hidden)renderLobby()},2000)}
+function onJoin(c){const tk=String((c.metadata||{}).tok||'').slice(0,20),old=tk&&NET.roster.find(r=>r.tok===tk);if(old){const oid=old.id;if(old.off){old.off=false;old.st=old.stPrev||'lobby'}delete NET.conns[oid];if(NET.calls[oid]){try{NET.calls[oid].close()}catch(_){}delete NET.calls[oid]}old.id=c.peer;old.seen=performance.now();const p=P.find(q=>q.net===oid);if(p)p.net=c.peer;NET.conns[c.peer]=c;c.send({t:'hi',code:NET.code,color:old.color,playing:NET.live&&gameOn});callPeer(c.peer);renderLobby();sendRoster();return}
+ const humans=NET.roster.length+1;if(humans>=NET_MAX){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
  const m=c.metadata||{},used=new Set([looks[0].color,...NET.roster.map(r=>r.color)]);let col=okc(m.color,NCOL[1]);if(used.has(col))col=NCOL.find(x=>!used.has(x))||col;
- const r={id:c.peer,name:String(m.name||'Amico').replace(/[<>]/g,'').trim().slice(0,12)||'Amico',color:col,hat:HATS.includes(m.hat)?m.hat:'cappellino',ok:true,i:-1,st:'lobby',ping:0,seen:performance.now()};
+ const r={id:c.peer,name:String(m.name||'Amico').replace(/[<>]/g,'').trim().slice(0,12)||'Amico',color:col,hat:HATS.includes(m.hat)?m.hat:'cappellino',ok:true,i:-1,st:'lobby',ping:0,seen:performance.now(),tok:tk};
  NET.roster.push(r);NET.conns[c.peer]=c;c.send({t:'hi',code:NET.code,color:r.color,playing:NET.live&&gameOn});callPeer(c.peer);pop&&gameOn&&pop(W/2,160,r.name+' è entrato','#ffffff');renderLobby();sendRoster()}
-function onLeave(id){const r=NET.roster.find(x=>x.id===id);if(!r)return;NET.roster=NET.roster.filter(x=>x!==r);delete NET.conns[id];if(NET.calls[id]){try{NET.calls[id].close()}catch(_){}delete NET.calls[id]}
+function onLeave(id,hard){const r=NET.roster.find(x=>x.id===id);if(!r)return;if(!hard&&r.tok&&!r.off){r.off=true;r.offT=performance.now();r.stPrev=r.st;r.st='scollegato';delete NET.netIn[r.i];renderLobby();sendRoster();return}NET.roster=NET.roster.filter(x=>x!==r);delete NET.conns[id];if(NET.calls[id]){try{NET.calls[id].close()}catch(_){}delete NET.calls[id]}
  const p=P.find(q=>q.net===id);if(p){p.net=null;p.bot=true;delete NET.netIn[p.i]}renderLobby();sendRoster()}
 function onHostData(c,d){if(!d||typeof d!=='object')return;const r=NET.roster.find(x=>x.id===c.peer);if(!r)return;r.seen=performance.now();
  if(d.t==='in'){if(r.i>0&&P[r.i]&&P[r.i].net===r.id)NET.netIn[r.i]=unpackIn(d.k)}
@@ -1794,7 +1800,7 @@ function sendRoster(){if(!NET.host)return;const list=[{id:'host',name:looks[0].n
  for(const id in NET.conns){try{NET.conns[id].send({t:'ro',list,live:NET.live&&gameOn,ping:(NET.roster.find(r=>r.id===id)||{}).ping||0})}catch(_){}}}
 function getStream(){if(!NET.stream){NET.stream=cv.captureStream(30)}return NET.stream}
 function callPeer(id){try{const call=NET.peer.call(id,getStream());NET.calls[id]=call;setTimeout(()=>{try{call.peerConnection.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){const pr=s.getParameters();pr.encodings=pr.encodings&&pr.encodings.length?pr.encodings:[{}];pr.encodings[0].maxBitrate=1400000;pr.encodings[0].maxFramerate=30;s.setParameters(pr).catch(()=>{})}})}catch(_){}},2500)}catch(e){}}
-function hostStop(){clearInterval(NET.pingT);for(const id in NET.conns){try{NET.conns[id].send({t:'bye'});NET.conns[id].close()}catch(_){}}try{NET.peer&&NET.peer.destroy()}catch(_){}
+function hostStop(){clearInterval(NET.pingT);ssSet('sr_host',null);for(const id in NET.conns){try{NET.conns[id].send({t:'bye'});NET.conns[id].close()}catch(_){}}try{NET.peer&&NET.peer.destroy()}catch(_){}
  Object.assign(NET,{peer:null,on:false,live:false,host:false,conns:{},roster:[],netIn:{},calls:{}});if(NET.lookBak){NET.lookBak.forEach((l,i)=>looks[i]=l);looks.length=NET.lookBak.length}NET.stream=null;
  buildLineup();newGame();gameOn=false;$('#nl').hidden=true;openMenu();updMenuBtn()}
 
@@ -1805,7 +1811,7 @@ function hostStop(){clearInterval(NET.pingT);for(const id in NET.conns){try{NET.
 <div class="ncard"><div class="nlist" id="nlList"></div></div>
 <div class="ncard"><div class="ncpu"><div><b style="font:800 16px Rubik">CPU</b><br><small style="color:var(--mut)">riempiono i posti liberi</small></div><div style="display:flex;align-items:center;gap:8px"><button id="nlCm" aria-label="Meno CPU">−</button><b id="nlC">0</b><button id="nlCp" aria-label="Più CPU">+</button></div></div></div>
 <div class="mb"><button class="pri" id="nlGo">Inizia partita</button><button id="nlBack">Torna al menu</button><button id="nlEnd">Chiudi lobby</button></div>`;document.body.appendChild(d);
- $('#nlWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent('Rissa! Entra nella mia lobby di Stick Rissa 👊 '+netLink())};
+ $('#nlWa').onclick=()=>openWa('Rissa! Entra nella mia lobby di Stick Rissa 👊 '+netLink());
  $('#nlCopy').onclick=async()=>{const t=netLink();try{await navigator.clipboard.writeText(t);setLobbyStat('Link copiato')}catch(_){prompt('Copia il link:',t)}};
  $('#nlShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Stick Rissa',text:'Entra nella mia lobby di Stick Rissa',url:netLink()})}catch(_){}}else $('#nlCopy').onclick()};
  $('#nlCm').onclick=()=>{NET.ncpu=Math.max(0,NET.ncpu-1);ls.set('sr_net_cpu',NET.ncpu);renderLobby()};
@@ -1818,7 +1824,7 @@ function alertLobby(t){openLobby();setLobbyStat(t)}
 function openLobby(){$('#nl').hidden=false;const w=$('#nlWarn');if(location.protocol==='file:'){w.hidden=false;w.textContent='Stai aprendo il file dal telefono/PC: il link funziona solo se il gioco è online (es. Netlify). Gli amici possono comunque entrare col codice se hanno il gioco online.'}else w.hidden=true;renderLobby()}
 function renderLobby(){const el=$('#nlList');if(!el)return;$('#nlCode').textContent=NET.code||'·····';NET.ncpu=Math.min(NET.ncpu,NET_MAX-1-NET.roster.length);$('#nlC').textContent=NET.ncpu;
  const rows=[`<div class="npl" style="--c:${looks[0].color}"><i></i><span class="nm">${esc(looks[0].name)} (tu)</span><span class="tg">host</span><span class="tg ok">P1</span></div>`];
- NET.roster.forEach(r=>rows.push(`<div class="npl" style="--c:${r.color}"><i></i><span class="nm">${esc(r.name)}</span><span class="tg">${r.ping?r.ping+' ms':'…'}</span><span class="tg ${r.st==='gioca'?'ok':'wt'}">${r.st==='gioca'?'P'+(r.i+1):r.st==='attesa'?'entra al prossimo avvio':'in lobby'}</span></div>`));
+ NET.roster.forEach(r=>rows.push(`<div class="npl" style="--c:${r.color}"><i></i><span class="nm">${esc(r.name)}</span><span class="tg">${r.ping?r.ping+' ms':'…'}</span><span class="tg ${r.st==='gioca'?'ok':'wt'}">${r.st==='gioca'?'P'+(r.i+1):r.st==='attesa'?'entra al prossimo avvio':r.st==='scollegato'?'scollegato, lo aspetto…':'in lobby'}</span></div>`));
  const free=NET_MAX-1-NET.roster.length;for(let k=0;k<free;k++)rows.push(`<div class="npl empty" style="--c:#2a3542"><i></i><span class="nm">${k<NET.ncpu?'CPU':'Posto libero'}</span><span class="tg"></span><span class="tg">${k<NET.ncpu?'computer':'aspetta un amico'}</span></div>`);
  el.innerHTML=rows.join('');$('#nlGo').textContent=NET.live&&gameOn?'Riavvia con tutti':'Inizia partita'}
 function updMenuBtn(){const b=$('#mNet');if(b)b.textContent=NET.host?'Lobby online ('+(NET.roster.length+1)+')':'Multiplayer online'}
@@ -1847,16 +1853,16 @@ function goFull(){const d=document.documentElement;try{(d.requestFullscreen||d.w
 function cStat(t){const e=$('#njS');if(e)e.textContent=t}
 function clientConnect(){if(typeof Peer==='undefined'){cStat('Libreria di rete non caricata: controlla la connessione.');return}$('#njGo').disabled=true;cStat('Mi collego…');
  const peer=new Peer(PEER_OPT);NET.peer=peer;let conn=null,gotHi=false;
- const fail=t=>{cStat(t);$('#njGo').disabled=false;$('#nj').hidden=false};
+ const fail=t=>{if(NET.retry&&NET.retry<10){clientRetry();return}NET.retry=0;cStat(t);$('#njGo').disabled=false;$('#nj').hidden=false};
  const to=setTimeout(()=>{if(!gotHi)fail('L\'host non risponde. Controlla che la lobby sia ancora aperta e riprova.')},15000);
- peer.on('open',()=>{conn=peer.connect('sr-'+LOBBY_Q,{metadata:{name:NET.me.name,color:NET.me.color,hat:NET.me.hat},serialization:'json'});NET.conn=conn;
+ peer.on('open',()=>{conn=peer.connect('sr-'+LOBBY_Q,{metadata:{name:NET.me.name,color:NET.me.color,hat:NET.me.hat,tok:clientTok()},serialization:'json'});NET.conn=conn;
   conn.on('data',d=>{if(!d||typeof d!=='object')return;
-   if(d.t==='hi'){gotHi=true;clearTimeout(to);NET.me.color=okc(d.color,NET.me.color);clientInGame();}
+   if(d.t==='hi'){gotHi=true;clearTimeout(to);NET.retry=0;NET.me.color=okc(d.color,NET.me.color);clientInGame();}
    else if(d.t==='full'){fail('Lobby piena (8 giocatori).')}
    else if(d.t==='pg'){conn.send({t:'po',ts:d.ts})}
    else if(d.t==='ro'){NET.roster=Array.isArray(d.list)?d.list:[];NET.ping=+d.ping||0;NET.liveHost=!!d.live;clientBar()}
-   else if(d.t==='bye'){showEnd('L\'host ha chiuso la lobby.')}});
-  conn.on('close',()=>showEnd('Connessione chiusa.'));conn.on('error',()=>showEnd('Errore di connessione.'))});
+   else if(d.t==='bye'){NET.bye=true;showEnd('L\'host ha chiuso la lobby.')}else if(d.t==='hi'){}});
+  conn.on('close',()=>{if(!NET.bye)clientRetry()});conn.on('error',()=>{if(!NET.bye)clientRetry()})});
  peer.on('call',call=>{call.answer();call.on('stream',s=>{const vd=$('#nvid');vd.srcObject=s;vd.play().catch(()=>{})})});
  peer.on('error',e=>{if(e.type==='peer-unavailable')fail('Lobby non trovata: l\'host deve tenere aperto il gioco.');else if(!gotHi)fail('Errore rete: '+(e.type||''))})}
 function showEnd(t){$('#tc').classList.remove('on');TOUCH.on=false;$('#nv').style.display='none';$('#nbar').style.display='none';const j=$('#nj');j.hidden=false;$('#njGo').disabled=false;cStat(t+' Puoi riprovare.')}
@@ -1899,9 +1905,12 @@ function gameLink(){return location.origin+location.pathname}
 async function shareGame(){const url=gameLink(),txt='Scarica Stick Rissa, picchiaduro stickman fino a 8 giocatori 👊 Aprilo dal telefono e premi Gioca: ';
  if(location.protocol==='file:'){alert('Il gioco deve essere online per avere un link da condividere.');return}
  if(navigator.share){try{await navigator.share({title:'Stick Rissa',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
- location.href='https://wa.me/?text='+encodeURIComponent(txt+url)}
+ openWa(txt+url)}
 (function(){const mb=$('#mMain .mb');if(mb){const b=document.createElement('button');b.id='mShare';b.textContent='Condividi il gioco';b.onclick=shareGame;mb.insertBefore(b,$('#mNet').nextSibling)}
- const pk=$('#npick .ncard');if(pk){const b=document.createElement('button');b.className='nwa';b.textContent='Condividi il gioco su WhatsApp';b.onclick=()=>{if(location.protocol==='file:')return shareGame();location.href='https://wa.me/?text='+encodeURIComponent('Scarica Stick Rissa, picchiaduro stickman fino a 8 giocatori 👊 '+gameLink())};pk.appendChild(b)}})();
+ const pk=$('#npick .ncard');if(pk){const b=document.createElement('button');b.className='nwa';b.textContent='Condividi il gioco su WhatsApp';b.onclick=()=>{if(location.protocol==='file:')return shareGame();openWa('Scarica Stick Rissa, picchiaduro stickman fino a 8 giocatori 👊 '+gameLink())};pk.appendChild(b)}})();
+
+// se il telefono dell'host ricarica la pagina, la lobby si riapre con lo stesso codice
+if(!NET.client&&ssGet('sr_host'))setTimeout(()=>{hostStart();setLobbyStat('Riapro la tua lobby '+ssGet('sr_host')+'…')},600);
 
 </script>
 <script>
