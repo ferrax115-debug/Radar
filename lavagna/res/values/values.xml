@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lavagna</string>
+    <string name="hint">Tocca per disegnare</string>
+    <color name="bg">#FF0E1318</color>
+    <style name="Lavagna" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">#FF1A222B</item>
+        <item name="android:colorAccent">#FFFFD54A</item>
+    </style>
+</resources>
