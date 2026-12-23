@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Pillola sopra le altre app: l'utente la concede a mano nelle impostazioni. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Avvisi come notifica (richiesta a runtime da Android 13). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Riprogramma i promemoria dopo un riavvio. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Niente INTERNET di proposito: ciò che l'app legge non può uscire dal telefono. -->
+
+    <!-- Serve solo a elencare le app nel selettore, senza QUERY_ALL_PACKAGES. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".BollaApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Bolla">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Solo il sistema può collegarsi, e solo dopo il consenso nelle impostazioni. -->
+        <service
+            android:name=".sources.NotificationSource"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Webhook locale: aperto ad altre app (Tasker, adb...), protetto da un codice segreto. -->
+        <receiver
+            android:name=".sources.HookReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="app.radar.bolla.ALERT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".sources.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".sources.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
