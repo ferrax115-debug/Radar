@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView style="@style/Dim" android:gravity="center" android:text="@string/flashes" />
+        <TextView android:id="@+id/count" style="@style/Title"
+            android:gravity="center" android:textSize="88sp" android:textColor="@color/accent"
+            android:maxLines="1" android:fontFeatureSettings="tnum" android:text="0" />
+        <TextView android:id="@+id/status" style="@style/Dim"
+            android:gravity="center" android:textSize="16sp" android:text="@string/ready" />
+
+        <Button android:id="@+id/start"
+            android:layout_width="match_parent" android:layout_height="72dp"
+            android:layout_marginTop="16dp" android:background="@drawable/btn_start"
+            android:stateListAnimator="@null" android:textColor="@color/on_accent"
+            android:textSize="22sp" android:textStyle="bold" android:text="@string/start" />
+
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Title" android:text="@string/interval" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <Button android:id="@+id/minus" style="@style/Chip" android:textSize="24sp"
+                    android:contentDescription="@string/less" android:text="−" />
+                <TextView android:id="@+id/interval_value" style="@style/Title"
+                    android:layout_width="0dp" android:layout_weight="3" android:gravity="center"
+                    android:minHeight="56dp" android:textSize="32sp"
+                    android:background="?android:attr/selectableItemBackground" />
+                <Button android:id="@+id/plus" style="@style/Chip" android:textSize="24sp"
+                    android:contentDescription="@string/more" android:text="+" />
+            </LinearLayout>
+            <SeekBar android:id="@+id/interval_bar" android:contentDescription="@string/interval"
+                android:layout_width="match_parent" android:layout_height="48dp" />
+            <TextView android:id="@+id/interval_hint" style="@style/Dim" android:gravity="center" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+                <Button android:id="@+id/p50" style="@style/Chip" android:text="50" />
+                <Button android:id="@+id/p100" style="@style/Chip" android:text="100" />
+                <Button android:id="@+id/p250" style="@style/Chip" android:text="250" />
+                <Button android:id="@+id/p500" style="@style/Chip" android:text="500" />
+                <Button android:id="@+id/p1000" style="@style/Chip" android:text="1 s" />
+                <Button android:id="@+id/p2000" style="@style/Chip" android:text="2 s" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <Button android:id="@+id/torch" style="@style/Chip" android:textSize="16sp"
+                    android:text="@string/torch_on" />
+            </LinearLayout>
+            <Switch android:id="@+id/shake" android:layout_width="match_parent"
+                android:layout_height="56dp" android:textSize="16sp" android:text="@string/shake" />
+            <Switch android:id="@+id/shake_screen_off" android:layout_width="match_parent"
+                android:layout_height="56dp" android:textSize="16sp" android:text="@string/shake_screen_off" />
+            <TextView style="@style/Dim" android:layout_marginTop="8dp" android:text="@string/sensitivity" />
+            <SeekBar android:id="@+id/sensitivity" android:max="100"
+                android:contentDescription="@string/sensitivity"
+                android:layout_width="match_parent" android:layout_height="48dp" />
+            <Button android:id="@+id/battery" style="@style/Chip"
+                android:layout_width="match_parent" android:layout_weight="0"
+                android:text="@string/battery" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Title" android:text="@string/log" />
+            <TextView android:id="@+id/total" style="@style/Dim" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/log" style="@style/Dim" android:layout_marginTop="8dp"
+                android:textColor="@color/text" android:lineSpacingMultiplier="1.3"
+                android:fontFeatureSettings="tnum" android:textIsSelectable="true" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+                <Button android:id="@+id/share" style="@style/Chip" android:text="@string/share" />
+                <Button android:id="@+id/clear" style="@style/Chip" android:text="@string/clear" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Dim" android:layout_marginTop="16dp" android:textSize="12sp"
+            android:text="@string/warning" />
+    </LinearLayout>
+</ScrollView>
