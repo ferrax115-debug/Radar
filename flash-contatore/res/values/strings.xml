@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flash Contatore</string>
+    <string name="channel">Stato torcia</string>
+    <string name="n_idle">Scuoti il telefono per accendere la torcia</string>
+    <string name="n_torch">Torcia accesa, scuoti per spegnere</string>
+    <string name="n_strobe">Lampeggio in corso: %d flash</string>
+    <string name="off">Spegni</string>
+    <string name="torch">Torcia</string>
+    <string name="flash">Lampeggia</string>
+    <string name="start">AVVIA</string>
+    <string name="stop">FERMA</string>
+    <string name="torch_on">Accendi torcia fissa</string>
+    <string name="torch_off">Spegni torcia fissa</string>
+    <string name="torch_is_on">Torcia accesa</string>
+    <string name="ready">Pronto</string>
+    <string name="flashes">FLASH FATTI</string>
+    <string name="interval">Intervallo</string>
+    <string name="interval_dialog">Intervallo in ms (da 20 a 10000)</string>
+    <string name="less">Meno</string>
+    <string name="more">Più</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="bad_number">Numero non valido</string>
+    <string name="shake">Scuoti per accendere e spegnere</string>
+    <string name="shake_screen_off">Anche a schermo spento (usa più batteria)</string>
+    <string name="sensitivity">Sensibilità (a destra basta una scossa leggera)</string>
+    <string name="battery">Tienila sempre attiva in background</string>
+    <string name="log">Registro</string>
+    <string name="log_empty">Ogni volta che fermi il lampeggio la misura finisce qui.</string>
+    <string name="total">Totale: %1$d flash in %2$d misure</string>
+    <string name="share">Condividi dati</string>
+    <string name="clear">Cancella</string>
+    <string name="clear_question">Cancellare tutto il registro?</string>
+    <string name="warning">Le luci lampeggianti possono dare problemi a chi soffre di epilessia fotosensibile.</string>
+    <string name="err_no_flash">Questo telefono non ha un flash utilizzabile</string>
+    <string name="err_busy">Flash occupato: chiudi la fotocamera e riprova</string>
+</resources>
